@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { motion } from "motion/react";
-import { User, Hash, GraduationCap, CheckCircle, XCircle } from "lucide-react";
+import { User, Hash, GraduationCap } from "lucide-react";
 
 interface VoterCardProps {
   name: string;
@@ -9,12 +10,15 @@ interface VoterCardProps {
 }
 
 export function VoterCard({ name, studentId, department, hasVoted }: VoterCardProps) {
+  const [imgError, setImgError] = useState(false);
+  const photoUrl = `/student_photos/${studentId.toLowerCase()}.jpg`;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -4, boxShadow: "0 20px 40px -15px rgba(0, 0, 0, 0.15)" }}
-      transition={{ 
+      transition={{
         type: "spring",
         stiffness: 300,
         damping: 25
@@ -25,8 +29,17 @@ export function VoterCard({ name, studentId, department, hasVoted }: VoterCardPr
 
       <div className="relative z-10">
         <div className="flex items-center gap-4 mb-6">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#1e3a8a] to-[#2563eb] flex items-center justify-center shadow-lg">
-            <User className="w-8 h-8 text-white" />
+          <div className="w-12 h-12 flex-shrink-0 rounded-lg bg-gradient-to-br from-[#1e3a8a] to-[#2563eb] flex items-center justify-center shadow-sm overflow-hidden border border-white/50">
+            {!imgError ? (
+              <img
+                src={photoUrl}
+                alt={name}
+                className="w-full h-full object-cover"
+                onError={() => setImgError(true)}
+              />
+            ) : (
+              <User className="w-6 h-6 text-white" />
+            )}
           </div>
           <div>
             <h3 className="text-xl font-bold text-[#1e3a8a] mb-1">{name}</h3>
@@ -45,7 +58,7 @@ export function VoterCard({ name, studentId, department, hasVoted }: VoterCardPr
               <Hash className="w-3.5 h-3.5 mr-1.5" />
               <span className="text-[10px] uppercase tracking-wider font-semibold">Student ID</span>
             </div>
-            <p className="font-bold text-gray-800 text-lg">{studentId}</p>
+            <p className="font-bold text-gray-800 text-lg uppercase">{studentId}</p>
           </div>
 
           <div className="w-px h-10 bg-gray-200" />
