@@ -6,7 +6,11 @@ const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
 const XLSX = require('xlsx');
 const path = require('path');
+const dns = require('dns');
 require('dotenv').config();
+
+// Use Google DNS to resolve MongoDB Atlas hostnames (fixes network DNS blocking)
+dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 const app = express();
 const PORT = process.env.PORT || 5000;
