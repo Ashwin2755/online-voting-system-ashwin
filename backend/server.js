@@ -23,7 +23,8 @@ app.use(cors({
     "http://localhost:5000",
     "https://smartvoting.in",
     "https://www.smartvoting.in",
-    "https://online-voting-system-ashwin.netlify.app"
+    "https://online-voting-system-ashwin.netlify.app",
+    "https://online-smartvoting.netlify.app"
   ],
   credentials: true
 }));
