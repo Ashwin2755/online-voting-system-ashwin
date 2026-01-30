@@ -82,9 +82,16 @@ export default function App() {
     const restoreSession = async () => {
       try {
         const savedPage = localStorage.getItem('currentPage') as Page;
+        const token = localStorage.getItem('token');
+        
+        // Quick exit if no token exists - no need to verify
+        if (!token) {
+          setIsLoading(false);
+          return;
+        }
 
-        // Use the new verifySession to get current user from cookie
-        const user = await apiService.verifySession();
+        // Use the new verifySession with timeout to get current user
+        const user = await apiService.verifySession(5000);
 
         if (user) {
           setCurrentUser(user);
@@ -99,14 +106,11 @@ export default function App() {
               year: user.year || ''
             });
 
-            // Restore student votes
+            // Lazy load student votes (don't block initial render)
             if (user.studentId) {
-              try {
-                const votes = await apiService.getStudentVotes(user.studentId);
-                setStudentVotes(votes || []);
-              } catch (err) {
-                // Silently fail for votes
-              }
+              apiService.getStudentVotes(user.studentId)
+                .then(votes => setStudentVotes(votes || []))
+                .catch(() => setStudentVotes([]));
             }
           }
 
@@ -390,11 +394,19 @@ export default function App() {
     setCurrentPage("student-login");
   };
 
-  const handleLogout = () => {
-    apiService.logout();
-    localStorage.removeItem('currentPage');
+  const handleLogout = async () => {
+    try {
+      await apiService.logout();
+    } catch (e) {
+      console.error('Logout error:', e);
+    }
+    // Clear all local state
     setCurrentUser(null);
     setCurrentStudent(null);
+    setSelectedElectionId(null);
+    setSelectedElection(null);
+    setStudentVotes([]);
+    setRefreshKey(0);
     setCurrentPage("landing");
     toast.info("Logged out successfully");
   };
@@ -490,10 +502,16 @@ export default function App() {
   // Show loading screen while restoring session
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
+          <div className="relative">
+            <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-200 border-t-blue-600 mx-auto"></div>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="h-8 w-8 rounded-full bg-blue-600 animate-pulse"></div>
+            </div>
+          </div>
+          <p className="text-gray-600 mt-4 font-medium">Loading SmartVoting...</p>
+          <p className="text-gray-400 text-sm mt-1">Please wait while we set things up</p>
         </div>
       </div>
     );

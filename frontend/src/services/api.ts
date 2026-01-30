@@ -499,12 +499,22 @@ class ApiService {
 
   async logout() {
     try {
+      // Call backend to clear server-side session/cookie
       await this.callApi('/auth/logout', { method: 'POST' });
     } catch (e) {
       console.error('Logout error:', e);
     }
+    
+    // Clear all session-related storage
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    localStorage.removeItem('currentPage');
+    
+    // Clear session storage as well
+    sessionStorage.clear();
+    
+    // Clear any cookies on client side (for browsers that support it)
+    document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
   }
 
   getCurrentUser() {
@@ -516,16 +526,36 @@ class ApiService {
     return !!localStorage.getItem('token');
   }
 
-  async verifySession(): Promise<any> {
-    const response = await this.callApi('/auth/verify');
-    if (!response.ok) {
-      throw new Error('Session invalid');
+  async verifySession(timeoutMs: number = 5000): Promise<any> {
+    // Create a timeout promise to avoid long waits on slow/cold servers
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      setTimeout(() => reject(new Error('Session verification timeout')), timeoutMs);
+    });
+
+    try {
+      const response = await Promise.race([
+        this.callApi('/auth/verify'),
+        timeoutPromise
+      ]);
+      
+      if (!response.ok) {
+        throw new Error('Session invalid');
+      }
+      const data = await response.json();
+      if (data.user) {
+        localStorage.setItem('user', JSON.stringify(data.user));
+      }
+      return data.user;
+    } catch (error) {
+      // On timeout or error, try to use cached user data if token exists
+      const token = localStorage.getItem('token');
+      const cachedUser = localStorage.getItem('user');
+      if (token && cachedUser) {
+        console.log('Using cached session data');
+        return JSON.parse(cachedUser);
+      }
+      throw error;
     }
-    const data = await response.json();
-    if (data.user) {
-      localStorage.setItem('user', JSON.stringify(data.user));
-    }
-    return data.user;
   }
 }
 

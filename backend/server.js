@@ -562,7 +562,13 @@ app.get('/auth/verify', async (req, res) => {
 });
 
 app.post('/auth/logout', (req, res) => {
-  res.clearCookie('token');
+  // Clear the token cookie with proper attributes for cross-domain support
+  res.clearCookie('token', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    path: '/'
+  });
   res.json({ message: 'Logged out successfully' });
 });
 
