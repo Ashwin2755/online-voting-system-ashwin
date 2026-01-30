@@ -7,6 +7,7 @@ const nodemailer = require('nodemailer');
 const XLSX = require('xlsx');
 const path = require('path');
 const dns = require('dns');
+const sendOtpEmail = require('./sendOtpEmail');
 require('dotenv').config();
 
 // Use Google DNS to resolve MongoDB Atlas hostnames (fixes network DNS blocking)
@@ -135,8 +136,8 @@ const VoteSchema = new mongoose.Schema({
 const OTPSchema = new mongoose.Schema({
   email: { type: String, required: true },
   otp: { type: String, required: true },
-  type: { type: String, enum: ['forgot-password'], required: true },
-  createdAt: { type: Date, default: Date.now, expires: 600 } // Expires in 10 minutes
+  type: { type: String, enum: ['forgot-password', 'verification'], required: true },
+  createdAt: { type: Date, default: Date.now, expires: 300 } // Expires in 5 minutes
 });
 
 const Admin = mongoose.model('Admin', AdminSchema);
@@ -527,6 +528,66 @@ const resetPasswordHandler = async (req, res) => {
 
 app.post('/auth/reset-password', resetPasswordHandler);
 app.post('/api/student/reset-password', resetPasswordHandler);
+
+// New OTP Endpoints for SendGrid flow
+app.post("/api/send-otp", async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) return res.status(400).json({ message: "Email is required" });
+
+    // Check if student exists
+    const student = await Student.findOne({ email: { $regex: `^${email}$`, $options: 'i' } });
+    if (!student) return res.status(404).json({ message: "Student account not found" });
+
+    const otp = generateOTP();
+
+    // Save OTP in DB with expiry
+    await OTP.deleteMany({ email, type: 'verification' });
+    await OTP.create({
+      email,
+      otp,
+      type: 'verification'
+    });
+
+    const success = await sendOtpEmail(email, otp);
+    if (!success) {
+      return res.status(500).json({ message: "Failed to send OTP email" });
+    }
+
+    res.json({ message: "OTP sent successfully" });
+  } catch (error) {
+    console.error("Error in /send-otp:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+app.post("/api/verify-otp", async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+    if (!email || !otp) return res.status(400).json({ message: "Email and OTP are required" });
+
+    const record = await OTP.findOne({
+      email: { $regex: `^${email}$`, $options: 'i' },
+      otp,
+      type: 'verification'
+    });
+
+    if (!record) {
+      return res.status(400).json({ message: "Invalid OTP" });
+    }
+
+    // Mongoose automatically deletes expired records, but we check just in case
+    // or if the frontend logic needs a specific error message.
+    // However, the 'expires' index handles the deletion.
+
+    await OTP.deleteOne({ _id: record._id });
+
+    res.json({ message: "OTP verified successfully" });
+  } catch (error) {
+    console.error("Error in /verify-otp:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
 
 // Profile / Session verification
 app.get('/auth/verify', async (req, res) => {
