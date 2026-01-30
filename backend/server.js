@@ -55,7 +55,7 @@ const connectDB = async () => {
       useUnifiedTopology: true,
       autoIndex: true, // Help recreate correct indexes
     };
-    const conn = await mongoose.connect(process.env.MONGODB_URI || 'mongodb+srv://vote:23cs076@onlinevote.qeibftn.mongodb.net/voting-system?retryWrites=true&w=majority', options);
+    const conn = await mongoose.connect(process.env.MONGODB_URI || 'mongodb+srv://23cs076:23cs076@vote.flwdjgq.mongodb.net/voting-system?retryWrites=true&w=majority&appName=vote', options);
     console.log(`MongoDB Connected: ${conn.connection.host}`);
 
     // Hard wipe of all indexes on the admins collection to resolve persistent E11000 errors
