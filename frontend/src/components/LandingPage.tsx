@@ -32,10 +32,10 @@ export function LandingPage({ onSelectPortal }: LandingPageProps) {
           <motion.div
             initial={{ scale: 0, rotate: -10 }}
             animate={{ scale: 1, rotate: 0 }}
-            transition={{ 
-              type: "spring", 
-              stiffness: 200, 
-              damping: 15, 
+            transition={{
+              type: "spring",
+              stiffness: 200,
+              damping: 15,
               delay: 0.3,
               mass: 0.8
             }}
@@ -60,8 +60,18 @@ export function LandingPage({ onSelectPortal }: LandingPageProps) {
         <div className="grid md:grid-cols-2 gap-8 w-full max-w-4xl">
           {/* Admin Portal Card */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
+            initial={{
+              opacity: 0,
+              x: -30,
+              borderColor: "rgba(0, 0, 0, 0)",
+              boxShadow: "0 0 0 0 rgba(0, 0, 0, 0)"
+            }}
+            animate={{
+              opacity: 1,
+              x: 0,
+              borderColor: "rgba(0, 0, 0, 0)",
+              boxShadow: "0 0 0 0 rgba(0, 0, 0, 0)"
+            }}
             whileHover={{
               scale: 1.03,
               y: -10,
@@ -96,8 +106,18 @@ export function LandingPage({ onSelectPortal }: LandingPageProps) {
 
           {/* Student Portal Card */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
+            initial={{
+              opacity: 0,
+              x: 30,
+              borderColor: "rgba(0, 0, 0, 0)",
+              boxShadow: "0 0 0 0 rgba(0, 0, 0, 0)"
+            }}
+            animate={{
+              opacity: 1,
+              x: 0,
+              borderColor: "rgba(0, 0, 0, 0)",
+              boxShadow: "0 0 0 0 rgba(0, 0, 0, 0)"
+            }}
             whileHover={{
               scale: 1.03,
               y: -10,

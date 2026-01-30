@@ -15,8 +15,8 @@ export function VoterCard({ name, studentId, department, hasVoted }: VoterCardPr
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 15, boxShadow: "0 0 0 0 rgba(0, 0, 0, 0)" }}
+      animate={{ opacity: 1, y: 0, boxShadow: "0 0 0 0 rgba(0, 0, 0, 0)" }}
       whileHover={{ y: -4, boxShadow: "0 20px 40px -15px rgba(0, 0, 0, 0.15)" }}
       transition={{
         type: "spring",
