@@ -1,7 +1,6 @@
 const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-const API_BASE_URL = isLocal
-  ? 'http://localhost:5000'
-  : (import.meta.env.VITE_API_URL || 'https://online-voting-system-ashwin-1.onrender.com');
+const API_BASE_URL = import.meta.env.VITE_API_URL ||
+  (isLocal ? 'http://localhost:5000' : 'https://online-voting-system-ashwin-1.onrender.com');
 
 
 export interface LoginResponse {
@@ -504,15 +503,15 @@ class ApiService {
     } catch (e) {
       console.error('Logout error:', e);
     }
-    
+
     // Clear all session-related storage
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     localStorage.removeItem('currentPage');
-    
+
     // Clear session storage as well
     sessionStorage.clear();
-    
+
     // Clear any cookies on client side (for browsers that support it)
     document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
   }
@@ -537,7 +536,7 @@ class ApiService {
         this.callApi('/auth/verify'),
         timeoutPromise
       ]);
-      
+
       if (!response.ok) {
         throw new Error('Session invalid');
       }

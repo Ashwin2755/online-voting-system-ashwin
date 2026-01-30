@@ -18,12 +18,13 @@ const PORT = process.env.PORT || 5000;
 
 // Middleware
 app.use(cors({
-  origin: function (origin, callback) {
-    // Allow requests with no origin (like mobile apps or curl requests)
-    if (!origin) return callback(null, true);
-    // Be permissive but support credentials
-    callback(null, true);
-  },
+  origin: [
+    "http://localhost:5173",
+    "http://localhost:5000",
+    "https://smartvoting.in",
+    "https://www.smartvoting.in",
+    "https://online-voting-system-ashwin.netlify.app"
+  ],
   credentials: true
 }));
 app.use(express.json({ limit: '50mb' }));
@@ -245,10 +246,15 @@ const initializeStudents = async () => {
 
 // Email configuration
 const transporter = nodemailer.createTransport({
-  service: 'gmail',
+  host: 'smtp.gmail.com',
+  port: 587,
+  secure: false, // Use false for port 587
   auth: {
-    user: process.env.EMAIL_USER || 'your-email@gmail.com',
-    pass: process.env.EMAIL_PASS || 'your-app-password'
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS
+  },
+  tls: {
+    rejectUnauthorized: false // Helps with some hosting provider restrictions
   }
 });
 
