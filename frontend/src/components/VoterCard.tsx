@@ -1,0 +1,58 @@
+import { motion } from "motion/react";
+import { User, Hash, GraduationCap, CheckCircle, XCircle } from "lucide-react";
+
+interface VoterCardProps {
+  name: string;
+  studentId: string;
+  department: string;
+  hasVoted: boolean;
+}
+
+export function VoterCard({ name, studentId, department, hasVoted }: VoterCardProps) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="bg-white rounded-xl shadow-md p-6 border-l-4 border-[#1e3a8a] relative overflow-hidden"
+    >
+      <div className="absolute top-0 right-0 w-32 h-32 bg-[#1e3a8a]/5 rounded-full -translate-y-1/2 translate-x-1/2" />
+
+      <div className="relative z-10">
+        <div className="flex items-center gap-4 mb-6">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#1e3a8a] to-[#2563eb] flex items-center justify-center shadow-lg">
+            <User className="w-8 h-8 text-white" />
+          </div>
+          <div>
+            <h3 className="text-xl font-bold text-[#1e3a8a] mb-1">{name}</h3>
+            <div className="flex items-center gap-2">
+              <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide uppercase ${hasVoted ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"
+                }`}>
+                {hasVoted ? "Vote Cast" : "Action Required"}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-8 pt-2 mt-2 border-t border-gray-100">
+          <div>
+            <div className="flex items-center text-gray-400 mb-1">
+              <Hash className="w-3.5 h-3.5 mr-1.5" />
+              <span className="text-[10px] uppercase tracking-wider font-semibold">Student ID</span>
+            </div>
+            <p className="font-bold text-gray-800 text-lg">{studentId}</p>
+          </div>
+
+          <div className="w-px h-10 bg-gray-200" />
+
+          <div>
+            <div className="flex items-center text-gray-400 mb-1">
+              <GraduationCap className="w-3.5 h-3.5 mr-1.5" />
+              <span className="text-[10px] uppercase tracking-wider font-semibold">Department</span>
+            </div>
+            <p className="font-bold text-gray-800 text-lg">{department}</p>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
