@@ -1,7 +1,7 @@
 const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 const API_BASE_URL = isLocal
   ? 'http://localhost:5000'
-  : (import.meta.env.VITE_API_URL || 'https://online-voting-system-cdki.onrender.com');
+  : (import.meta.env.VITE_API_URL || 'https://online-voting-system-ashwin-1.onrender.com');
 
 
 export interface LoginResponse {
