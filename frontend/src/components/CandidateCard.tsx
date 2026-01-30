@@ -28,9 +28,15 @@ export function CandidateCard({
 }: CandidateCardProps) {
   return (
     <motion.div
-      whileHover={{ scale: 1.02, y: -5 }}
-      transition={{ duration: 0.3 }}
-      className={`bg-white rounded-lg shadow-lg p-6 border-2 transition-all w-full max-w-sm ${isSelected ? "border-[#d4af37] ring-4 ring-[#d4af37]/20" : "border-gray-100 hover:border-[#1e3a8a]"
+      whileHover={{ scale: 1.03, y: -8 }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ 
+        type: "spring",
+        stiffness: 300,
+        damping: 20,
+        mass: 0.8
+      }}
+      className={`bg-white rounded-lg shadow-lg p-6 border-2 transition-all duration-300 w-full max-w-sm ${isSelected ? "border-[#d4af37] ring-4 ring-[#d4af37]/20" : "border-gray-100 hover:border-[#1e3a8a] hover:shadow-xl"
         }`}
     >
       <div className="flex flex-col items-center text-center">

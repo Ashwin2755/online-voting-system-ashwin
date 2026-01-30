@@ -33,9 +33,15 @@ export function ElectionCard({
 
   return (
     <motion.div
-      whileHover={{ scale: 1.02, y: -5 }}
-      transition={{ duration: 0.3 }}
-      className="bg-white rounded-lg shadow-lg p-6 border-2 border-gray-100 hover:border-[#d4af37] transition-colors w-full max-w-sm"
+      whileHover={{ scale: 1.03, y: -8 }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ 
+        type: "spring",
+        stiffness: 300,
+        damping: 20,
+        mass: 0.8
+      }}
+      className="bg-white rounded-lg shadow-lg p-6 border-2 border-gray-100 hover:border-[#d4af37] hover:shadow-xl transition-all duration-300 w-full max-w-sm"
     >
       <div className="flex items-start justify-between mb-4">
         <div className="flex-1">

@@ -219,17 +219,18 @@ export function AdminDashboard({
       {/* Main Content */}
       <main className="container mx-auto px-6 py-8">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         >
           {/* Stats Cards */}
           <div className="grid md:grid-cols-3 gap-6 mb-8">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="bg-white rounded-xl shadow-md hover:shadow-2xl transition-all duration-300 p-6 border-t-4 border-[#1e3a8a] transform hover:-translate-y-1"
+              whileHover={{ y: -6, boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.15)" }}
+              transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.1 }}
+              className="bg-white rounded-xl shadow-md p-6 border-t-4 border-[#1e3a8a]"
             >
               <div className="flex items-center justify-between">
                 <div>
@@ -245,8 +246,9 @@ export function AdminDashboard({
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="bg-white rounded-xl shadow-md hover:shadow-2xl transition-all duration-300 p-6 border-t-4 border-[#d4af37] transform hover:-translate-y-1"
+              whileHover={{ y: -6, boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.15)" }}
+              transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.2 }}
+              className="bg-white rounded-xl shadow-md p-6 border-t-4 border-[#d4af37]"
             >
               <div className="flex items-center justify-between">
                 <div>
@@ -262,8 +264,9 @@ export function AdminDashboard({
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="bg-white rounded-xl shadow-md hover:shadow-2xl transition-all duration-300 p-6 border-t-4 border-green-500 transform hover:-translate-y-1"
+              whileHover={{ y: -6, boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.15)" }}
+              transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.3 }}
+              className="bg-white rounded-xl shadow-md p-6 border-t-4 border-green-500"
             >
               <div className="flex items-center justify-between">
                 <div>
@@ -281,9 +284,9 @@ export function AdminDashboard({
 
           {/* Welcome Section */}
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
             className="bg-gradient-to-r from-[#1e3a8a] to-[#1e3a8a]/90 rounded-xl shadow-lg p-8 mb-8 relative overflow-hidden"
           >
             <div className="absolute top-0 right-0 w-64 h-64 bg-[#d4af37]/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>

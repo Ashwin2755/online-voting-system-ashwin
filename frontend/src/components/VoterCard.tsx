@@ -11,9 +11,15 @@ interface VoterCardProps {
 export function VoterCard({ name, studentId, department, hasVoted }: VoterCardProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white rounded-xl shadow-md p-6 border-l-4 border-[#1e3a8a] relative overflow-hidden"
+      whileHover={{ y: -4, boxShadow: "0 20px 40px -15px rgba(0, 0, 0, 0.15)" }}
+      transition={{ 
+        type: "spring",
+        stiffness: 300,
+        damping: 25
+      }}
+      className="bg-white rounded-xl shadow-md p-6 border-l-4 border-[#1e3a8a] relative overflow-hidden transition-shadow duration-300"
     >
       <div className="absolute top-0 right-0 w-32 h-32 bg-[#1e3a8a]/5 rounded-full -translate-y-1/2 translate-x-1/2" />
 

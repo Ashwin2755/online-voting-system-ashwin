@@ -155,17 +155,18 @@ export function VotingPage({ election, currentUser: propCurrentUser, onSubmitVot
       {/* Main Content */}
       <main className="container mx-auto px-6 py-8">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         >
           <div className="bg-white rounded-lg shadow-md p-6 mb-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-[#1e3a8a]">Select Your Candidate</h3>
               {selectedCandidate && (
                 <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 15 }}
                   className="flex items-center gap-2 text-green-600"
                 >
                   <CheckCircle className="w-5 h-5" />
