@@ -4,6 +4,7 @@ import { AdminLogin } from "./components/AdminLogin";
 import { StudentLogin } from "./components/StudentLogin";
 import { StudentRegister } from "./components/StudentRegister";
 import { ForgotPassword } from "./components/ForgotPassword";
+import { ResetPassword } from "./components/ResetPassword";
 import { AdminDashboard } from "./components/AdminDashboard";
 import { StudentDashboard } from "./components/StudentDashboard";
 import { VotingPage } from "./components/VotingPage";
@@ -18,6 +19,7 @@ type Page =
   | "student-login"
   | "student-register"
   | "forgot-password"
+  | "reset-password"
   | "admin-dashboard"
   | "student-dashboard"
   | "voting"
@@ -83,7 +85,15 @@ export default function App() {
       try {
         const savedPage = localStorage.getItem('currentPage') as Page;
         const token = localStorage.getItem('token');
-        
+
+        // Check for reset password token in URL
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('token') && params.get('action') === 'reset-password') {
+          setCurrentPage('reset-password');
+          setIsLoading(false);
+          return;
+        }
+
         // Quick exit if no token exists - no need to verify
         if (!token) {
           setIsLoading(false);
@@ -445,6 +455,14 @@ export default function App() {
       case "forgot-password":
         return (
           <ForgotPassword
+            onBack={() => setCurrentPage("student-login")}
+            onSuccess={handleForgotPasswordSuccess}
+          />
+        );
+
+      case "reset-password":
+        return (
+          <ResetPassword
             onBack={() => setCurrentPage("student-login")}
             onSuccess={handleForgotPasswordSuccess}
           />

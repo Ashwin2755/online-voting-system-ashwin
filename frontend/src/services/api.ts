@@ -496,6 +496,20 @@ class ApiService {
     return await response.json();
   }
 
+  async resetPasswordWithToken(token: string, email: string, newPassword: string): Promise<ResetPasswordResponse> {
+    const response = await this.callApi('/auth/reset-password-token', {
+      method: 'POST',
+      body: JSON.stringify({ token, email, newPassword }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || 'Failed to reset password');
+    }
+
+    return await response.json();
+  }
+
   async logout() {
     try {
       // Call backend to clear server-side session/cookie
