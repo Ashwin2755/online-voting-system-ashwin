@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const nodemailer = require('nodemailer');
+
 const XLSX = require('xlsx');
 const path = require('path');
 const dns = require('dns');
@@ -245,63 +245,14 @@ const initializeStudents = async () => {
   }
 };
 
-// Email configuration
-const transporter = nodemailer.createTransport({
-  host: 'smtp.gmail.com',
-  port: 587,
-  secure: false, // Use false for port 587
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
-  },
-  tls: {
-    rejectUnauthorized: false // Helps with some hosting provider restrictions
-  }
-});
+
 
 // Generate OTP
 const generateOTP = () => {
   return Math.floor(100000 + Math.random() * 900000).toString();
 };
 
-// Send OTP email
-const sendOTPEmail = async (email, otp) => {
-  const mailOptions = {
-    from: process.env.EMAIL_USER || 'your-email@gmail.com',
-    to: email,
-    subject: 'Password Reset OTP - Online Voting System',
-    html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #1e3a8a;">Password Reset Request</h2>
-        <p>You have requested to reset your password for the Online Voting System.</p>
-        <div style="background-color: #f3f4f6; padding: 20px; border-radius: 8px; text-align: center; margin: 20px 0;">
-          <h3 style="color: #1e3a8a; margin: 0;">Your OTP Code</h3>
-          <h1 style="color: #d4af37; font-size: 32px; letter-spacing: 4px; margin: 10px 0;">${otp}</h1>
-        </div>
-        <p><strong>Important:</strong></p>
-        <ul>
-          <li>This OTP is valid for 10 minutes only</li>
-          <li>Do not share this OTP with anyone</li>
-          <li>If you didn't request this, please ignore this email</li>
-        </ul>
-        <p>Best regards,<br>Online Voting System Team</p>
-      </div>
-    `
-  };
 
-  try {
-    console.log('Attempting to send OTP email to:', email);
-    console.log('Email service configured. User:', process.env.EMAIL_USER ? process.env.EMAIL_USER.substring(0, 5) + '...' : 'NOT SET');
-
-    await transporter.sendMail(mailOptions);
-    console.log('OTP email sent successfully to:', email);
-    return true;
-  } catch (error) {
-    console.error('Error sending OTP email to', email, ':', error.message);
-    console.error('Full error:', error);
-    return false;
-  }
-};
 
 // Middleware to log login attempts
 const logLogin = async (email, studentId, userType, req) => {
@@ -475,8 +426,11 @@ const forgotPasswordHandler = async (req, res) => {
     await OTP.deleteMany({ email: student.email, type: 'forgot-password' });
     await OTP.create({ email: student.email, otp, type: 'forgot-password' });
 
-    const emailSent = await sendOTPEmail(student.email, otp);
-    if (!emailSent) return res.status(500).json({ message: 'Failed to send OTP' });
+    const emailResponse = await sendOtpEmail(student.email, otp);
+    if (!emailResponse.success) {
+      console.error('SendGrid Error:', emailResponse.error);
+      return res.status(500).json({ message: 'Failed to send OTP', error: emailResponse.error });
+    }
 
     res.json({
       message: 'OTP sent successfully',
@@ -556,9 +510,10 @@ app.post("/api/send-otp", async (req, res) => {
       type: 'verification'
     });
 
-    const success = await sendOtpEmail(email, otp);
-    if (!success) {
-      return res.status(500).json({ message: "Failed to send OTP email" });
+    const emailResponse = await sendOtpEmail(email, otp);
+    if (!emailResponse.success) {
+      console.error('SendGrid Error:', emailResponse.error);
+      return res.status(500).json({ message: "Failed to send OTP email", error: emailResponse.error });
     }
 
     res.json({ message: "OTP sent successfully" });

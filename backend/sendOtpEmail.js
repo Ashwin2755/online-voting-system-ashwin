@@ -3,11 +3,11 @@ const sgMail = require("@sendgrid/mail");
 sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
 async function sendOtpEmail(toEmail, otp) {
-    const msg = {
-        to: toEmail,
-        from: process.env.SENDGRID_FROM_EMAIL,
-        subject: "Your Smart Voting OTP",
-        html: `
+  const msg = {
+    to: toEmail,
+    from: process.env.SENDGRID_FROM_EMAIL,
+    subject: "Your Smart Voting OTP",
+    html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; color: #1f2937;">
         <div style="text-align: center; margin-bottom: 24px;">
           <h2 style="color: #1e3a8a; margin: 0;">Smart Voting System</h2>
@@ -32,19 +32,21 @@ async function sendOtpEmail(toEmail, otp) {
         </div>
       </div>
     `,
-    };
+  };
 
-    try {
-        await sgMail.send(msg);
-        console.log(`[SendGrid] OTP sent successfully to ${toEmail}`);
-        return true;
-    } catch (error) {
-        console.error("[SendGrid] Error sending email:", error);
-        if (error.response) {
-            console.error(error.response.body);
-        }
-        return false;
+  try {
+    await sgMail.send(msg);
+    console.log(`[SendGrid] OTP sent successfully to ${toEmail}`);
+    return { success: true };
+  } catch (error) {
+    console.error("[SendGrid] Error sending email:", error);
+    let errorMessage = error.message;
+    if (error.response) {
+      console.error(error.response.body);
+      errorMessage = JSON.stringify(error.response.body) || error.message;
     }
+    return { success: false, error: errorMessage };
+  }
 }
 
 module.exports = sendOtpEmail;
