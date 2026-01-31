@@ -11,7 +11,7 @@ async function sendMagicLink(toEmail, link) {
         const resend = new Resend(process.env.RESEND_API_KEY);
 
         const { data, error } = await resend.emails.send({
-            from: 'Smart Voting <onboarding@resend.dev>', // Default testing domain, user can change if they have domain
+            from: process.env.RESEND_FROM_EMAIL || 'Smart Voting <onboarding@resend.dev>',
             to: toEmail,
             subject: 'Reset Your Password - Smart Voting',
             html: `
