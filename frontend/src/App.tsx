@@ -150,12 +150,16 @@ export default function App() {
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
       if (event.state && event.state.page) {
-        // We need to distinguish between a back/forward navigation and a programmatic one
-        // Use a flag or ref if complex, but simply setting state works if we don't push again
-        // However, the next effect will push again unless we control it.
-        // Let's use a simple approach: The 'push' effect below runs on currentPage change.
-        // We can check if the current history state matches the new page.
         setCurrentPage(event.state.page);
+      } else {
+        // Fallback for history entries without state (e.g., initial page load)
+        const params = new URLSearchParams(window.location.search);
+        const pageParam = params.get('page') as Page;
+        if (pageParam) {
+          setCurrentPage(pageParam);
+        } else {
+          setCurrentPage('landing');
+        }
       }
     };
 
