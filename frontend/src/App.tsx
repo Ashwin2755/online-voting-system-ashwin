@@ -146,6 +146,36 @@ export default function App() {
     restoreSession();
   }, []);
 
+  // Handle browser back/forward buttons
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      if (event.state && event.state.page) {
+        // We need to distinguish between a back/forward navigation and a programmatic one
+        // Use a flag or ref if complex, but simply setting state works if we don't push again
+        // However, the next effect will push again unless we control it.
+        // Let's use a simple approach: The 'push' effect below runs on currentPage change.
+        // We can check if the current history state matches the new page.
+        setCurrentPage(event.state.page);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Sync state to URL and History
+  useEffect(() => {
+    // Don't push state if we are already on this page (to avoid duplicates or loops on back button)
+    const currentState = window.history.state;
+    if (currentState?.page !== currentPage) {
+      // Using query params for sharing links (optional but helpful)
+      // Or just maintaining state
+      const url = new URL(window.location.href);
+      url.searchParams.set('page', currentPage);
+      window.history.pushState({ page: currentPage }, '', url.toString());
+    }
+  }, [currentPage]);
+
   // Persist current page whenever it changes
   useEffect(() => {
     if (currentPage !== 'landing') {

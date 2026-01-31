@@ -96,6 +96,7 @@ export interface ElectionResults {
     name: string;
     position: string;
     department: string;
+    photoUrl?: string;
     votes: number;
     percentage: string;
   }[];

@@ -1034,6 +1034,7 @@ const getElectionResultsHandler = async (req, res) => {
     const totalVotes = await Vote.countDocuments({ electionId });
     const results = candidates.map(c => ({
       _id: c._id, name: c.name, position: c.position, department: c.department,
+      photoUrl: c.photoUrl,
       votes: c.votes, percentage: totalVotes > 0 ? ((c.votes / totalVotes) * 100).toFixed(1) : '0.0'
     }));
     res.json({ totalVotes, results });
