@@ -7,7 +7,8 @@ const jwt = require('jsonwebtoken');
 const XLSX = require('xlsx');
 const path = require('path');
 const dns = require('dns');
-const sendOtpEmail = require('./sendOtpEmail');
+const crypto = require('crypto');
+const sendMagicLink = require('./sendMagicLink');
 require('dotenv').config();
 
 // Use Google DNS to resolve MongoDB Atlas hostnames (fixes network DNS blocking)
@@ -21,6 +22,7 @@ app.use(cors({
   origin: [
     "http://localhost:5173",
     "http://localhost:5000",
+    "http://localhost:3000",
     "https://smartvoting.in",
     "https://www.smartvoting.in",
     "https://online-voting-system-ashwin.netlify.app",
@@ -139,7 +141,7 @@ const OTPSchema = new mongoose.Schema({
   email: { type: String, required: true },
   otp: { type: String, required: true },
   type: { type: String, enum: ['forgot-password', 'verification'], required: true },
-  createdAt: { type: Date, default: Date.now, expires: 300 } // Expires in 5 minutes
+  createdAt: { type: Date, default: Date.now, expires: 900 } // Expires in 15 minutes
 });
 
 const Admin = mongoose.model('Admin', AdminSchema);
@@ -247,10 +249,7 @@ const initializeStudents = async () => {
 
 
 
-// Generate OTP
-const generateOTP = () => {
-  return Math.floor(100000 + Math.random() * 900000).toString();
-};
+
 
 
 
@@ -413,7 +412,7 @@ app.post('/auth/login', studentLoginHandler);
 app.post('/api/student/login', studentLoginHandler);
 app.post('/api/login', studentLoginHandler);
 
-// Forgot password - Send OTP
+// Forgot password - Send Magic Link
 const forgotPasswordHandler = async (req, res) => {
   try {
     const { email } = req.body;
@@ -422,27 +421,69 @@ const forgotPasswordHandler = async (req, res) => {
     const student = await Student.findOne({ email: { $regex: `^${email}$`, $options: 'i' } });
     if (!student) return res.status(404).json({ message: 'Account not found' });
 
-    const otp = generateOTP();
+    const token = crypto.randomBytes(32).toString('hex');
     await OTP.deleteMany({ email: student.email, type: 'forgot-password' });
-    await OTP.create({ email: student.email, otp, type: 'forgot-password' });
+    await OTP.create({ email: student.email, otp: token, type: 'forgot-password' });
 
-    const emailResponse = await sendOtpEmail(student.email, otp);
+    const frontendUrl = process.env.FRONTEND_URL || 'https://smartvoting.in'; // Fallback
+    const link = `${frontendUrl}?token=${token}&email=${encodeURIComponent(student.email)}&action=reset-password`;
+
+    const emailResponse = await sendMagicLink(student.email, link);
     if (!emailResponse.success) {
-      console.error('SendGrid Error:', emailResponse.error);
-      return res.status(500).json({ message: 'Failed to send OTP', error: emailResponse.error });
+      console.error('Resend Error:', emailResponse.error);
+      return res.status(500).json({ message: 'Failed to send reset link', error: emailResponse.error });
     }
 
     res.json({
-      message: 'OTP sent successfully',
+      message: 'Password reset link sent successfully',
       email: student.email.replace(/(.{2})(.*)(?=.{2})/, (gp1, gp2, gp3) => gp2 + '*'.repeat(gp3.length))
     });
   } catch (error) {
+    console.error('Forgot password error:', error);
     res.status(500).json({ message: 'Server error' });
   }
 };
 
 app.post('/auth/forgot-password', forgotPasswordHandler);
 app.post('/api/student/forgot-password', forgotPasswordHandler);
+
+// Reset password with token
+const resetPasswordWithTokenHandler = async (req, res) => {
+  try {
+    const { token, email, newPassword } = req.body;
+
+    if (!token || !email || !newPassword) {
+      return res.status(400).json({ message: 'Missing required fields' });
+    }
+
+    const otpRecord = await OTP.findOne({
+      email: { $regex: `^${email}$`, $options: 'i' },
+      otp: token,
+      type: 'forgot-password'
+    });
+
+    if (!otpRecord) return res.status(400).json({ message: 'Invalid or expired reset link' });
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    await Student.findOneAndUpdate(
+      { email: { $regex: `^${email}$`, $options: 'i' } },
+      { password: hashedPassword }
+    );
+    await OTP.deleteOne({ _id: otpRecord._id });
+
+    res.json({ message: 'Password reset successful', success: true });
+  } catch (error) {
+    console.error('Reset password error:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+app.post('/auth/reset-password-token', resetPasswordWithTokenHandler);
+app.post('/api/student/reset-password-token', resetPasswordWithTokenHandler);
+
+// Removed old verify-otp and reset-password routes requiring OTP input
+// Kept /api/send-otp for future reference if needed but commented out or minimal
+
 
 // Verify OTP
 const verifyOTPHandler = async (req, res) => {
