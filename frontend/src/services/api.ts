@@ -462,7 +462,8 @@ class ApiService {
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(error.message || 'Failed to send OTP');
+      // Prefer the specific error detail if available
+      throw new Error(error.error || error.message || 'Failed to send reset link');
     }
 
     return await response.json();
