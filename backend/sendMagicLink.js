@@ -54,6 +54,14 @@ async function sendMagicLink(toEmail, link) {
 
         if (error) {
             console.error('[Resend] Error:', error);
+
+            // Handle specific testing domain restriction
+            if (error.statusCode === 403 && error.message.includes('own email address')) {
+                const cleanMessage = `Resend Free Tier Restriction: You can only send to ${process.env.EMAIL_USER || 'your registered email'}. Verify your domain at resend.com to send to others.`;
+                console.warn('[Resend Warning]', cleanMessage);
+                return { success: false, error: cleanMessage };
+            }
+
             return { success: false, error: error.message };
         }
 
