@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
@@ -9,7 +10,6 @@ const path = require('path');
 const dns = require('dns');
 const crypto = require('crypto');
 const sendMagicLink = require('./sendMagicLink');
-require('dotenv').config();
 
 // Use Google DNS to resolve MongoDB Atlas hostnames (fixes network DNS blocking)
 dns.setServers(['8.8.8.8', '8.8.4.4']);

@@ -1,9 +1,15 @@
 const { Resend } = require('resend');
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+
 
 async function sendMagicLink(toEmail, link) {
     try {
+        if (!process.env.RESEND_API_KEY) {
+            console.error('[Resend] Missing RESEND_API_KEY in environment variables');
+            return { success: false, error: 'Internal Server Error: Missing Email Configuration' };
+        }
+        const resend = new Resend(process.env.RESEND_API_KEY);
+
         const { data, error } = await resend.emails.send({
             from: 'Smart Voting <onboarding@resend.dev>', // Default testing domain, user can change if they have domain
             to: toEmail,
