@@ -27,7 +27,8 @@ app.use(cors({
     "https://www.smartvoting.in",
     "https://online-voting-system-ashwin.netlify.app",
     "https://online-smartvoting.netlify.app",
-    "https://dreamy-malasada-39ff17.netlify.app"
+    "https://dreamy-malasada-39ff17.netlify.app",
+    "https://warm-kashata-c226e4.netlify.app"
   ],
   credentials: true
 }));
