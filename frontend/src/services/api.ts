@@ -1,5 +1,17 @@
 const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-const API_BASE_URL = import.meta.env.VITE_API_URL ||
+
+// Robust API URL selection:
+// 1. Get from env
+let envApiUrl = import.meta.env.VITE_API_URL;
+
+// 2. Safety check: If we are NOT local, but the env var points to localhost, ignore it.
+// This prevents production builds from accidentally trying to hit localhost if .env was included.
+if (!isLocal && envApiUrl && envApiUrl.includes('localhost')) {
+  console.warn('Detected localhost API URL in production environment. Switching to production backend.');
+  envApiUrl = undefined;
+}
+
+const API_BASE_URL = envApiUrl ||
   (isLocal ? 'http://localhost:5000' : 'https://online-voting-system-ashwin-1.onrender.com');
 
 

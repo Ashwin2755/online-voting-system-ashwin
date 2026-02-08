@@ -45,7 +45,8 @@ export function ResetPassword({ onBack, onSuccess }: ResetPasswordProps) {
             return;
         }
 
-        if (!newPassword.trim()) {
+        // Strict validation
+        if (!newPassword || !newPassword.trim()) {
             setError('Please enter a new password');
             return;
         }
