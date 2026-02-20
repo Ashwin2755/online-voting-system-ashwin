@@ -561,7 +561,15 @@ export default function App() {
         );
 
       case "student-dashboard":
-        return currentStudent ? (
+        if (!currentStudent) {
+          return (
+            <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50">
+              <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mb-4" />
+              <p className="text-slate-500 font-medium">Restoring student portal...</p>
+            </div>
+          );
+        }
+        return (
           <StudentDashboard
             key={refreshKey}
             student={currentStudent}
@@ -572,7 +580,7 @@ export default function App() {
             setStudentVotes={setStudentVotes}
             onViewResults={handleViewResults}
           />
-        ) : null;
+        );
 
       case "voting":
         return selectedElection && currentUser ? (
@@ -589,12 +597,20 @@ export default function App() {
         );
 
       case "results":
-        return selectedElection ? (
+        if (!selectedElection) {
+          return (
+            <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50">
+              <div className="w-12 h-12 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mb-4" />
+              <p className="text-slate-500 font-medium">Loading election results...</p>
+            </div>
+          );
+        }
+        return (
           <ResultsPage
             election={selectedElection}
             onBack={() => setCurrentPage("student-dashboard")}
           />
-        ) : null;
+        );
 
       default:
         return <LandingPage onSelectPortal={handlePortalSelect} />;

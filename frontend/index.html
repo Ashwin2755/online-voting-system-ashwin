@@ -90,8 +90,9 @@
                   var isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
                   var apiUrl = isLocal ? 'http://localhost:5000/ping' : 'https://online-voting-system-ashwin-1.onrender.com/ping';
 
-                  fetch(apiUrl, { mode: 'no-cors' }).catch(function () { });
-                  console.log('Early wake-up ping sent to: ' + apiUrl);
+                  fetch(apiUrl, { mode: 'no-cors' })
+                        .then(function () { console.log('Backend successfully pinged'); })
+                        .catch(function () { console.warn('Early ping failed (server may still be sleeping)'); });
 
                   var observer = new MutationObserver(function () {
                         var root = document.getElementById('root');
