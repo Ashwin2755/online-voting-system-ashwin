@@ -88,8 +88,12 @@ export default function App() {
       try {
         // Check for reset password token in URL — the ONLY page allowed via URL param
         const params = new URLSearchParams(window.location.search);
-        if (params.get('token') && params.get('action') === 'reset-password') {
-          // Store token in state temporarily via props
+        const action = params.get('action');
+        const tokenParam = params.get('token');
+        const emailParam = params.get('email');
+
+        if (tokenParam && action === 'reset-password') {
+          console.log('Reset password link detected. Entering reset mode.');
           setCurrentPage('reset-password');
           setIsLoading(false);
           return;
@@ -97,7 +101,7 @@ export default function App() {
 
         // Clean any ?page= param from URL immediately
         // DO NOT clean ?token= yet if we are on reset-password page
-        if (params.get('page') && params.get('action') !== 'reset-password') {
+        if (params.get('page') && action !== 'reset-password') {
           window.history.replaceState({}, '', window.location.pathname);
         }
 
@@ -523,13 +527,23 @@ export default function App() {
           />
         );
 
-      case "reset-password":
+      case "reset-password": {
+        const params = new URLSearchParams(window.location.search);
         return (
           <ResetPassword
-            onBack={() => setCurrentPage("student-login")}
-            onSuccess={handleForgotPasswordSuccess}
+            token={params.get('token') || ''}
+            email={params.get('email') || ''}
+            onBack={() => {
+              window.history.replaceState({}, '', window.location.pathname);
+              setCurrentPage("student-login");
+            }}
+            onSuccess={() => {
+              window.history.replaceState({}, '', window.location.pathname);
+              handleForgotPasswordSuccess();
+            }}
           />
         );
+      }
 
       case "admin-dashboard":
         return (
@@ -591,8 +605,8 @@ export default function App() {
               <div className="h-8 w-8 rounded-full bg-blue-600 animate-pulse"></div>
             </div>
           </div>
-          <p className="text-gray-600 mt-4 font-medium">Loading SmartVoting...</p>
-          <p className="text-gray-400 text-sm mt-1">Please wait while we set things up</p>
+          <p className="text-gray-600 mt-4 font-medium italic">Waking up secure server...</p>
+          <p className="text-gray-400 text-sm mt-1">SmartVoting leverages cloud security which may take a moment to initialize.</p>
         </div>
       </div>
     );
