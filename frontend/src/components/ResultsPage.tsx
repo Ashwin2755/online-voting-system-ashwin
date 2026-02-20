@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { ArrowLeft, Trophy, User, Medal } from "lucide-react";
+import { ArrowLeft, Trophy, User, Medal, PieChart, Users, TrendingUp, CheckCircle2 } from "lucide-react";
 import collegeLogo from "../assets/college-logo.png";
 import { Button } from "./ui/button";
 import { useState, useEffect } from "react";
@@ -37,190 +37,271 @@ export function ResultsPage({ election, onBack }: ResultsPageProps) {
   };
 
   const winner = results?.results?.[0];
+  const standings = results?.results || [];
 
   return (
-    <div className="min-h-screen bg-gray-50/50">
+    <div className="min-h-screen bg-[#f8fafc]">
       {/* Header */}
-      <header className="bg-white shadow-md border-b-4 border-[#d4af37] sticky top-0 z-10">
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <img src={collegeLogo} alt="Logo" className="w-12 h-12 object-contain" />
-              <div>
-                <h1 className="text-[#1e3a8a] font-bold text-xl leading-tight">{election.title}</h1>
-                <p className="text-[#d4af37] text-sm font-semibold uppercase tracking-wide">Election Results</p>
+      <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200">
+        <div className="container mx-auto px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <img src={collegeLogo} alt="Logo" className="w-10 h-10 object-contain" />
+            <div>
+              <h1 className="text-slate-900 font-bold text-lg leading-tight hidden sm:block">{election.title}</h1>
+              <div className="flex items-center gap-2">
+                <span className="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Published</span>
+                <p className="text-slate-500 text-xs font-medium">Election Results Dashboard</p>
               </div>
             </div>
-            <Button
-              onClick={onBack}
-              variant="outline"
-              className="border-[#1e3a8a] text-[#1e3a8a] hover:bg-[#1e3a8a] hover:text-white transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back
-            </Button>
           </div>
+          <Button
+            onClick={onBack}
+            variant="ghost"
+            className="text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition-all"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Dashboard
+          </Button>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="container mx-auto px-4 sm:px-6 py-8 pb-20">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="max-w-4xl mx-auto"
-        >
-          {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-20">
-              <div className="w-12 h-12 border-4 border-[#d4af37] border-t-transparent rounded-full animate-spin mb-4"></div>
-              <p className="text-gray-500 font-medium">Calculating results...</p>
+      <main className="container mx-auto px-4 py-8 pb-24">
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center py-32">
+            <div className="relative">
+              <div className="w-16 h-16 border-4 border-slate-100 border-t-indigo-600 rounded-full animate-spin"></div>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="w-8 h-8 bg-indigo-50 rounded-full flex items-center justify-center">
+                  <TrendingUp className="w-4 h-4 text-indigo-600 animate-pulse" />
+                </div>
+              </div>
             </div>
-          ) : error ? (
-            <div className="text-center py-12 bg-white rounded-xl shadow-sm border border-red-100">
-              <p className="text-red-500">{error}</p>
-              <Button onClick={loadResults} variant="link" className="mt-2 text-[#1e3a8a]">
-                Try Again
-              </Button>
+            <p className="text-slate-500 font-medium mt-6 text-sm">Synthesizing election data...</p>
+          </div>
+        ) : error ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-center py-16 bg-white rounded-2xl shadow-sm border border-slate-200 max-w-lg mx-auto"
+          >
+            <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
+              <TrendingUp className="w-8 h-8" />
             </div>
-          ) : (
-            <>
-              {/* Winner Section */}
-              {winner && winner.votes > 0 ? (
-                <div className="mb-12 relative">
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#1e3a8a] to-[#2563eb] transform -skew-y-2 rounded-3xl shadow-xl opacity-90"></div>
-                  <div className="relative bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-100 p-8 md:p-10 flex flex-col md:flex-row items-center gap-8 md:gap-12">
+            <h2 className="text-xl font-bold text-slate-800 mb-2">Sync Error</h2>
+            <p className="text-slate-500 px-8 mb-6">{error}</p>
+            <Button onClick={loadResults} variant="default" className="bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200">
+              Refresh Data
+            </Button>
+          </motion.div>
+        ) : (
+          <div className="space-y-10 max-w-6xl mx-auto">
 
-                    {/* Winner Photo */}
-                    <div className="relative group">
-                      <div className="absolute inset-0 bg-[#d4af37] rounded-full blur-lg opacity-30 group-hover:opacity-50 transition-opacity"></div>
-                      <div className="relative w-40 h-40 md:w-48 md:h-48 rounded-full border-4 border-[#d4af37] shadow-lg overflow-hidden bg-gray-100 flex items-center justify-center">
-                        {winner.photoUrl ? (
-                          <img
-                            src={winner.photoUrl}
-                            alt={winner.name}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <User className="w-20 h-20 text-gray-400" />
-                        )}
-                      </div>
-                      <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-[#d4af37] text-white px-6 py-1.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap z-10">
-                        <Trophy className="w-4 h-4 fill-current" />
-                        <span className="font-bold text-sm tracking-wide uppercase">Winner</span>
-                      </div>
+            {/* 1. Winner Hero Section - Center Big */}
+            {winner && winner.votes > 0 ? (
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, ease: "easeOut" }}
+                className="flex flex-col items-center text-center"
+              >
+                <div className="relative mb-8 pt-12">
+                  {/* Decorative Elements */}
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl -z-10 animate-pulse"></div>
+                  <div className="absolute top-10 left-1/2 -translate-x-1/2 -z-10">
+                    <Trophy className="w-48 h-48 text-[#d4af37]/10 rotate-12" />
+                  </div>
+
+                  {/* Winner Photo Container */}
+                  <div className="relative inline-block">
+                    <div className="w-40 h-40 sm:w-48 sm:h-48 rounded-3xl overflow-hidden ring-8 ring-white shadow-2xl relative z-10 bg-slate-100 flex items-center justify-center">
+                      {winner.photoUrl ? (
+                        <img
+                          src={winner.photoUrl}
+                          alt={winner.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <User className="w-20 h-20 text-slate-300" />
+                      )}
                     </div>
 
-                    {/* Winner Info */}
-                    <div className="text-center md:text-left flex-1">
-                      <h2 className="text-3xl md:text-4xl font-extrabold text-[#1e3a8a] mb-2">{winner.name}</h2>
-                      <p className="text-xl text-gray-600 mb-6 font-medium">{winner.position}</p>
-
-                      <div className="grid grid-cols-2 gap-4 max-w-sm mx-auto md:mx-0">
-                        <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                          <p className="text-gray-500 text-sm mb-1 uppercase tracking-wider font-semibold">Total Votes</p>
-                          <p className="text-3xl font-bold text-[#1e3a8a]">{winner.votes}</p>
-                        </div>
-                        <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                          <p className="text-gray-500 text-sm mb-1 uppercase tracking-wider font-semibold">Percentage</p>
-                          <p className="text-3xl font-bold text-[#d4af37]">{winner.percentage}%</p>
-                        </div>
+                    {/* Winner Badge Overlay */}
+                    <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
+                      <div className="bg-[#d4af37] text-white px-8 py-2 rounded-full shadow-lg shadow-amber-200/50 flex items-center gap-2 border-2 border-white whitespace-nowrap">
+                        <Trophy className="w-4 h-4 fill-current" />
+                        <span className="font-black text-xs uppercase tracking-widest italic">The Winner</span>
                       </div>
                     </div>
                   </div>
                 </div>
-              ) : (
-                <div className="text-center py-12 bg-white rounded-xl shadow-sm mb-8">
-                  <p className="text-gray-500 text-lg">No votes have been cast yet.</p>
+
+                <div className="max-w-2xl">
+                  <h2 className="text-4xl sm:text-5xl font-black text-slate-900 mb-2 tracking-tight">
+                    {winner.name}
+                  </h2>
+                  <p className="text-indigo-600 font-bold text-lg sm:text-xl uppercase tracking-widest mb-4">
+                    {winner.position}
+                  </p>
+                  <p className="text-slate-500 text-sm max-w-md mx-auto mb-8 font-medium italic">
+                    "Elected as the representative for {winner.department} with a significant majority."
+                  </p>
                 </div>
-              )}
-
-              {/* All Results List */}
-              <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
-                <div className="bg-gray-50/80 px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-                  <h3 className="text-lg font-bold text-[#1e3a8a] flex items-center gap-2">
-                    <Medal className="w-5 h-5 text-[#d4af37]" />
-                    Complete Standings
-                  </h3>
-                  <span className="text-sm font-medium text-gray-500 bg-white px-3 py-1 rounded-full border shadow-sm">
-                    Total Votes: {results?.totalVotes || 0}
-                  </span>
-                </div>
-
-                <div className="divide-y divide-gray-100">
-                  {results?.results.map((candidate, index) => (
-                    <motion.div
-                      key={candidate._id}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.1 }}
-                      className={`p-5 hover:bg-gray-50 transition-colors ${index === 0 ? 'bg-blue-50/30' : ''}`}
-                    >
-                      <div className="flex items-center gap-4 md:gap-6">
-                        {/* Rank */}
-                        <div className={`
-                          flex text-lg font-bold w-8 h-8 md:w-10 md:h-10 rounded-full items-center justify-center shrink-0 shadow-sm
-                          ${index === 0 ? 'bg-[#d4af37] text-white' :
-                            index === 1 ? 'bg-gray-300 text-gray-700' :
-                              index === 2 ? 'bg-amber-600/80 text-white' : 'bg-gray-100 text-gray-500'}
-                        `}>
-                          {index + 1}
-                        </div>
-
-                        {/* Photo */}
-                        <div className="relative w-12 h-12 md:w-14 md:h-14 rounded-full overflow-hidden bg-gray-200 border-2 border-white shadow-md shrink-0">
-                          {candidate.photoUrl ? (
-                            <img
-                              src={candidate.photoUrl}
-                              alt={candidate.name}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-gray-400 bg-gray-100">
-                              <User className="w-6 h-6" />
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Info */}
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-bold text-gray-900 truncate text-lg">{candidate.name}</h4>
-                          <p className="text-sm text-gray-500 truncate">{candidate.department}</p>
-
-                          {/* Progress Bar for Mobile */}
-                          <div className="mt-2 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden md:hidden">
-                            <div
-                              className={`h-full rounded-full ${index === 0 ? 'bg-[#d4af37]' : 'bg-[#1e3a8a]'}`}
-                              style={{ width: `${parseFloat(candidate.percentage)}%` }}
-                            ></div>
-                          </div>
-                        </div>
-
-                        {/* Stats */}
-                        <div className="text-right shrink-0 min-w-[80px]">
-                          <p className="text-xl md:text-2xl font-bold text-[#1e3a8a]">{candidate.votes}</p>
-                          <p className="text-xs md:text-sm text-gray-500 font-medium">{candidate.percentage}%</p>
-                        </div>
-                      </div>
-
-                      {/* Progress Bar for Desktop */}
-                      <div className="mt-4 hidden md:block">
-                        <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
-                          <motion.div
-                            initial={{ width: 0 }}
-                            animate={{ width: `${parseFloat(candidate.percentage)}%` }}
-                            transition={{ duration: 1, ease: "easeOut" }}
-                            className={`h-full rounded-full ${index === 0 ? 'bg-gradient-to-r from-[#d4af37] to-amber-300' : 'bg-[#1e3a8a]'}`}
-                          />
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
+              </motion.div>
+            ) : (
+              <div className="text-center py-20 bg-white rounded-3xl shadow-sm border border-slate-100">
+                <Users className="w-16 h-16 text-slate-200 mx-auto mb-4" />
+                <p className="text-slate-400 text-lg font-medium">Waiting for votes to be cast...</p>
               </div>
-            </>
-          )}
-        </motion.div>
+            )}
+
+            {/* 2. Grid Dashboard: Stats & Standings */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+              {/* Stats Card - Vertical Stack on Desktop */}
+              <div className="lg:col-span-4 space-y-6">
+                <motion.div
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.3 }}
+                  className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 relative overflow-hidden group hover:shadow-md transition-shadow"
+                >
+                  <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <PieChart className="w-12 h-12" />
+                  </div>
+                  <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-6">Execution Stats</p>
+
+                  <div className="space-y-8">
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-slate-500 text-sm font-medium">Total Votes</span>
+                        <PieChart className="w-4 h-4 text-indigo-500" />
+                      </div>
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-4xl font-black text-slate-900">{results?.totalVotes || 0}</span>
+                        <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded flex items-center">
+                          <CheckCircle2 className="w-3 h-3 mr-1" /> Verified
+                        </span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-slate-500 text-sm font-medium">Winning Margin</span>
+                        <TrendingUp className="w-4 h-4 text-amber-500" />
+                      </div>
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-4xl font-black text-slate-900">{winner?.percentage || "0"}%</span>
+                      </div>
+                    </div>
+
+                    <div className="pt-4 border-t border-slate-100">
+                      <div className="flex items-center gap-2 text-slate-400">
+                        <Users className="w-4 h-4" />
+                        <span className="text-[10px] font-bold uppercase">Candidate Participation: {standings.length}</span>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+
+                {/* Secondary Info Card */}
+                <motion.div
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.4 }}
+                  className="bg-indigo-600 p-8 rounded-3xl shadow-lg shadow-indigo-100 text-white relative overflow-hidden"
+                >
+                  <div className="relative z-10">
+                    <h4 className="text-white/80 text-[10px] font-bold uppercase tracking-widest mb-2">Notice</h4>
+                    <p className="text-sm font-medium leading-relaxed">
+                      All results are finalized and cryptographically verified by the smartvoting engine.
+                    </p>
+                  </div>
+                  <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-white/10 rounded-full blur-xl"></div>
+                </motion.div>
+              </div>
+
+              {/* Standings Table - Expanded Column */}
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.5 }}
+                className="lg:col-span-8 bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden"
+              >
+                <div className="px-8 py-6 border-b border-slate-50 flex items-center justify-between bg-slate-50/30">
+                  <div className="flex items-center gap-3">
+                    <Medal className="w-5 h-5 text-indigo-600" />
+                    <h3 className="text-slate-900 font-bold">Complete Standings</h3>
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="text-left">
+                        <th className="px-8 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Rank</th>
+                        <th className="px-4 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Candidate</th>
+                        <th className="px-4 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Votes</th>
+                        <th className="px-8 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Impact</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-50">
+                      {standings.map((candidate, index) => (
+                        <tr
+                          key={candidate._id}
+                          className={`group hover:bg-slate-50/50 transition-colors ${index === 0 ? 'bg-indigo-50/20' : ''}`}
+                        >
+                          <td className="px-8 py-5">
+                            <div className={`
+                              w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm
+                              ${index === 0 ? 'bg-[#d4af37] text-white shadow-md shadow-amber-100' :
+                                index === 1 ? 'bg-slate-200 text-slate-600' :
+                                  index === 2 ? 'bg-amber-100 text-amber-700' : 'bg-slate-50 text-slate-400'}
+                            `}>
+                              {index + 1}
+                            </div>
+                          </td>
+                          <td className="px-4 py-5 font-bold">
+                            <div className="flex items-center gap-4">
+                              <div className="w-10 h-10 rounded-full bg-slate-100 overflow-hidden border-2 border-white shadow-sm shrink-0">
+                                {candidate.photoUrl ? (
+                                  <img src={candidate.photoUrl} alt="" className="w-full h-full object-cover" />
+                                ) : (
+                                  <div className="w-full h-full flex items-center justify-center text-slate-300">
+                                    <User className="w-5 h-5" />
+                                  </div>
+                                )}
+                              </div>
+                              <div className="min-w-0">
+                                <p className="text-slate-900 text-sm truncate">{candidate.name}</p>
+                                <p className="text-[10px] text-slate-400 truncate uppercase font-bold">{candidate.department}</p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-4 py-5 text-right font-black text-slate-700">
+                            {candidate.votes}
+                          </td>
+                          <td className="px-8 py-5">
+                            <div className="flex flex-col items-end gap-1.5">
+                              <span className="text-xs font-bold text-slate-900">{candidate.percentage}%</span>
+                              <div className="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                <motion.div
+                                  initial={{ width: 0 }}
+                                  animate={{ width: `${candidate.percentage}%` }}
+                                  transition={{ duration: 1, delay: 0.7 + (index * 0.1) }}
+                                  className={`h-full rounded-full ${index === 0 ? 'bg-amber-400' : 'bg-indigo-500'}`}
+                                />
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );

@@ -84,9 +84,15 @@
 
       <div id="root"></div>
       <script type="module" src="/src/main.tsx"></script>
-      <!-- Hide the initial loader once React mounts -->
+      <!-- Early backend ping to wake up Render while JS bundle downloads -->
       <script>
             (function () {
+                  var isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+                  var apiUrl = isLocal ? 'http://localhost:5000/test' : 'https://online-voting-system-ashwin-1.onrender.com/test';
+
+                  fetch(apiUrl, { mode: 'no-cors' }).catch(function () { });
+                  console.log('Early wake-up ping sent to: ' + apiUrl);
+
                   var observer = new MutationObserver(function () {
                         var root = document.getElementById('root');
                         var loader = document.getElementById('initial-loader');

@@ -101,15 +101,16 @@ export default function App() {
 
         const token = localStorage.getItem('token');
 
-        // No token — stay on landing, don't restore any page
+        // IMPROVEMENT: No token? Go straight to landing instantly. 
+        // Reduces white screen for new/logged-out users.
         if (!token) {
           localStorage.removeItem('currentPage');
           setIsLoading(false);
           return;
         }
 
-        // Verify session with the backend
-        const user = await apiService.verifySession(5000);
+        // Verify session with the backend - Only hits this if token exists
+        const user = await apiService.verifySession(3500); // Slightly shorter timeout for snappier feel
 
         if (user) {
           setCurrentUser(user);
