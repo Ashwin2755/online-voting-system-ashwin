@@ -255,6 +255,42 @@ const initializeStudents = async () => {
 
 
 
+// Helper: Sync a student's new password back to OnlineVotingDB.xlsx
+// Called whenever a student successfully resets their password.
+const updatePasswordInXlsx = (studentId, email, newPlainPassword) => {
+  try {
+    const filePath = path.join(__dirname, '..', 'OnlineVotingDB.xlsx');
+    const workbook = XLSX.readFile(filePath);
+    const sheetName = workbook.SheetNames[0];
+    const sheet = workbook.Sheets[sheetName];
+    const rows = XLSX.utils.sheet_to_json(sheet);
+
+    let updated = false;
+    for (const row of rows) {
+      const rowId = String(row['Register no'] || '').trim().toLowerCase();
+      const rowEmail = String(row['Mail'] || '').trim().toLowerCase();
+      // Match by studentId or email (whichever is available)
+      if (rowId === (studentId || '').toLowerCase() || rowEmail === (email || '').toLowerCase()) {
+        row['DateofBirth'] = newPlainPassword; // Store new plain-text password
+        updated = true;
+        console.log(`[XLSX SYNC] Updated password for ${studentId || email} in xlsx`);
+        break;
+      }
+    }
+
+    if (updated) {
+      const newSheet = XLSX.utils.json_to_sheet(rows);
+      workbook.Sheets[sheetName] = newSheet;
+      XLSX.writeFile(workbook, filePath);
+    } else {
+      console.warn(`[XLSX SYNC] Student not found in xlsx: ${studentId || email}`);
+    }
+  } catch (err) {
+    // Don't fail the request if xlsx sync fails — DB is already updated
+    console.error('[XLSX SYNC] Failed to update xlsx:', err.message);
+  }
+};
+
 // Middleware to log login attempts
 const logLogin = async (email, studentId, userType, req) => {
   try {
@@ -449,7 +485,7 @@ const forgotPasswordHandler = async (req, res) => {
 app.post('/auth/forgot-password', forgotPasswordHandler);
 app.post('/api/student/forgot-password', forgotPasswordHandler);
 
-// Reset password with token
+// Reset password with token (magic link flow)
 const resetPasswordWithTokenHandler = async (req, res) => {
   try {
     const { token, email, newPassword } = req.body;
@@ -467,11 +503,17 @@ const resetPasswordWithTokenHandler = async (req, res) => {
     if (!otpRecord) return res.status(400).json({ message: 'Invalid or expired reset link' });
 
     const hashedPassword = await bcrypt.hash(newPassword, 10);
-    await Student.findOneAndUpdate(
+    const updatedStudent = await Student.findOneAndUpdate(
       { email: { $regex: `^${email}$`, $options: 'i' } },
-      { password: hashedPassword }
+      { password: hashedPassword },
+      { new: true }
     );
     await OTP.deleteOne({ _id: otpRecord._id });
+
+    // Sync the new password to OnlineVotingDB.xlsx for admin reference
+    if (updatedStudent) {
+      updatePasswordInXlsx(updatedStudent.studentId, updatedStudent.email, newPassword);
+    }
 
     res.json({ message: 'Password reset successful', success: true });
   } catch (error) {
@@ -506,7 +548,7 @@ const verifyOTPHandler = async (req, res) => {
 app.post('/auth/verify-otp', verifyOTPHandler);
 app.post('/api/student/verify-otp', verifyOTPHandler);
 
-// Reset password
+// Reset password (OTP flow)
 const resetPasswordHandler = async (req, res) => {
   try {
     const { email, otp, newPassword } = req.body;
@@ -518,11 +560,17 @@ const resetPasswordHandler = async (req, res) => {
     if (!otpRecord) return res.status(400).json({ message: 'Invalid OTP' });
 
     const hashedPassword = await bcrypt.hash(newPassword, 10);
-    await Student.findOneAndUpdate(
+    const updatedStudent = await Student.findOneAndUpdate(
       { email: { $regex: `^${email}$`, $options: 'i' } },
-      { password: hashedPassword }
+      { password: hashedPassword },
+      { new: true }
     );
     await OTP.deleteOne({ _id: otpRecord._id });
+
+    // Sync the new password to OnlineVotingDB.xlsx for admin reference
+    if (updatedStudent) {
+      updatePasswordInXlsx(updatedStudent.studentId, updatedStudent.email, newPassword);
+    }
 
     res.json({ message: 'Password reset successful', success: true });
   } catch (error) {
