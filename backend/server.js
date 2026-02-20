@@ -58,6 +58,15 @@ app.use((req, res, next) => {
   next();
 });
 
+// Health check routes (Place above other routes for Render performance)
+app.get("/", (req, res) => {
+  res.status(200).send("Server is running");
+});
+
+app.get("/ping", (req, res) => {
+  res.status(200).send("pong");
+});
+
 // MongoDB connection
 const connectDB = async () => {
   try {
@@ -1103,8 +1112,6 @@ app.get('/test', (req, res) => {
   res.json({ message: 'API is working!' });
 });
 app.get('/api/test', (req, res) => res.json({ message: 'API is working!' }));
-app.get('/ping', (req, res) => res.status(200).send('pong'));
-app.get('/api/ping', (req, res) => res.status(200).send('pong'));
 
 // Backend status endpoint
 const statusHandler = async (req, res) => {
