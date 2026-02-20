@@ -10,6 +10,7 @@ import { CreateCandidate } from "./CreateCandidate";
 import { PublishResult } from "./PublishResult";
 import { apiService, Election, CreateElectionData, Candidate, CreateCandidateData } from "../services/api";
 import { toast } from "sonner";
+import { Header } from "./Header";
 
 interface AdminDashboardProps {
   onLogout: () => void;
@@ -189,28 +190,11 @@ export function AdminDashboard({
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#d4af37]/10 via-white to-[#1e3a8a]/10">
       {/* Header */}
-      <header className="bg-gradient-to-r from-[#1e3a8a] to-[#1e3a8a]/90 shadow-lg border-b-4 border-[#d4af37]">
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-
-              <img src={collegeLogo} alt="Logo" className="w-12 h-auto bg-white p-1.5 rounded shadow-sm" />
-              <div>
-                <h1 className="text-white font-bold text-xl">Admin Dashboard</h1>
-                <p className="text-[#d4af37] text-sm font-medium">Nandha Engineering College</p>
-              </div>
-            </div>
-            <Button
-              onClick={onLogout}
-              variant="outline"
-              className="border-[#d4af37] text-[#d4af37] hover:bg-[#d4af37] hover:text-[#1e3a8a] font-medium"
-            >
-              <LogOut className="w-4 h-4 mr-2" />
-              Logout
-            </Button>
-          </div>
-        </div>
-      </header>
+      <Header
+        title="Admin Dashboard"
+        subtitle="Nandha Engineering College"
+        onLogout={onLogout}
+      />
 
 
 

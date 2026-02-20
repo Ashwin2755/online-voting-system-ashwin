@@ -8,11 +8,13 @@ import { Label } from "./ui/label";
 import { apiService } from "../services/api";
 
 interface ResetPasswordProps {
+    token?: string;
+    email?: string;
     onBack: () => void;
     onSuccess: () => void;
 }
 
-export function ResetPassword({ onBack, onSuccess }: ResetPasswordProps) {
+export function ResetPassword({ token: propToken, email: propEmail, onBack, onSuccess }: ResetPasswordProps) {
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -23,18 +25,23 @@ export function ResetPassword({ onBack, onSuccess }: ResetPasswordProps) {
     const [email, setEmail] = useState('');
 
     useEffect(() => {
-        // Parse query params from URL
-        const params = new URLSearchParams(window.location.search);
-        const tokenParam = params.get('token');
-        const emailParam = params.get('email');
+        // Use props if available, otherwise parse from URL
+        if (propToken) setToken(propToken);
+        if (propEmail) setEmail(propEmail);
 
-        if (tokenParam) setToken(tokenParam);
-        if (emailParam) setEmail(emailParam);
+        if (!propToken && !propEmail) {
+            const params = new URLSearchParams(window.location.search);
+            const tokenParam = params.get('token');
+            const emailParam = params.get('email');
 
-        if (!tokenParam) {
-            setError("Invalid or missing reset link. Please try again.");
+            if (tokenParam) setToken(tokenParam);
+            if (emailParam) setEmail(emailParam);
+
+            if (!tokenParam) {
+                setError("Invalid or missing reset link. Please try again.");
+            }
         }
-    }, []);
+    }, [propToken, propEmail]);
 
     const handleResetPassword = async (e: React.FormEvent) => {
         e.preventDefault();

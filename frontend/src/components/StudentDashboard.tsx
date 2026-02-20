@@ -1,13 +1,11 @@
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
-import { LogOut, Vote, TrendingUp } from "lucide-react";
-import collegeLogo from "../assets/college-logo.png";
+import { Vote, TrendingUp } from "lucide-react";
 import { Button } from "./ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { ElectionCard } from "./ElectionCard";
 import { VoterCard } from "./VoterCard";
-import { CandidateCard } from "./CandidateCard";
 import { apiService, Election, Candidate } from "../services/api";
+import { Header } from "./Header";
 
 interface StudentDashboardProps {
   student: any;
@@ -135,27 +133,11 @@ export function StudentDashboard({
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#d4af37]/10 via-white to-[#1e3a8a]/10">
       {/* Header */}
-      <header className="bg-gradient-to-r from-[#1e3a8a] to-[#1e3a8a]/90 shadow-lg border-b-4 border-[#d4af37]">
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <img src={collegeLogo} alt="Logo" className="w-12 h-auto bg-white p-1.5 rounded shadow-sm" />
-              <div>
-                <h1 className="text-white font-bold text-xl">Student Portal</h1>
-                <p className="text-[#d4af37] text-sm font-medium">Welcome, {student.fullName}</p>
-              </div>
-            </div>
-            <Button
-              onClick={onLogout}
-              variant="outline"
-              className="border-[#d4af37] text-[#d4af37] hover:bg-[#d4af37] hover:text-[#1e3a8a] font-medium"
-            >
-              <LogOut className="w-4 h-4 mr-2" />
-              Logout
-            </Button>
-          </div>
-        </div>
-      </header>
+      <Header
+        title="Student Portal"
+        subtitle={`Welcome, ${student.fullName}`}
+        onLogout={onLogout}
+      />
 
       {/* Main Content */}
       <main className="container mx-auto px-6 py-8">

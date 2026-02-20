@@ -89,13 +89,15 @@ export default function App() {
         // Check for reset password token in URL — the ONLY page allowed via URL param
         const params = new URLSearchParams(window.location.search);
         if (params.get('token') && params.get('action') === 'reset-password') {
+          // Store token in state temporarily via props
           setCurrentPage('reset-password');
           setIsLoading(false);
           return;
         }
 
-        // Clean any ?page= param from URL immediately so it can't be bookmarked/shared
-        if (params.get('page')) {
+        // Clean any ?page= param from URL immediately
+        // DO NOT clean ?token= yet if we are on reset-password page
+        if (params.get('page') && params.get('action') !== 'reset-password') {
           window.history.replaceState({}, '', window.location.pathname);
         }
 

@@ -1,9 +1,9 @@
-import { motion } from "motion/react";
-import { ArrowLeft, Trophy, User, Medal, PieChart, Users, TrendingUp, CheckCircle2 } from "lucide-react";
-import collegeLogo from "../assets/college-logo.png";
-import { Button } from "./ui/button";
 import { useState, useEffect } from "react";
+import { motion } from "motion/react";
+import { Trophy, User, Medal, PieChart, Users, TrendingUp, CheckCircle2 } from "lucide-react";
+import { Button } from "./ui/button";
 import { apiService, ElectionResults } from "../services/api";
+import { Header } from "./Header";
 
 interface ResultsPageProps {
   election: any;
@@ -42,28 +42,15 @@ export function ResultsPage({ election, onBack }: ResultsPageProps) {
   return (
     <div className="min-h-screen bg-[#f8fafc]">
       {/* Header */}
-      <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200">
-        <div className="container mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <img src={collegeLogo} alt="Logo" className="w-10 h-10 object-contain" />
-            <div>
-              <h1 className="text-slate-900 font-bold text-lg leading-tight hidden sm:block">{election.title}</h1>
-              <div className="flex items-center gap-2">
-                <span className="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Published</span>
-                <p className="text-slate-500 text-xs font-medium">Election Results Dashboard</p>
-              </div>
-            </div>
-          </div>
-          <Button
-            onClick={onBack}
-            variant="ghost"
-            className="text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition-all"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Dashboard
-          </Button>
-        </div>
-      </header>
+      <Header
+        title={election.title}
+        subtitle="Election Results Dashboard"
+        onLogout={() => {
+          // Since we don't have a direct logout here that clears the whole app state easily,
+          // we'll just go back to dashboard which is safe.
+          onBack();
+        }}
+      />
 
       <main className="container mx-auto px-4 py-8 pb-24">
         {isLoading ? (
@@ -165,7 +152,7 @@ export function ResultsPage({ election, onBack }: ResultsPageProps) {
                   transition={{ delay: 0.3 }}
                   className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 relative overflow-hidden group hover:shadow-md transition-shadow"
                 >
-                  <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                  <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none transition-opacity">
                     <PieChart className="w-12 h-12" />
                   </div>
                   <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-6">Execution Stats</p>
