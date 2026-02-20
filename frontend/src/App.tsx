@@ -77,7 +77,7 @@ export default function App() {
   const [selectedElection, setSelectedElection] = useState<any | null>(null);
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [studentVotes, setStudentVotes] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [resetToken, setResetToken] = useState<string | null>(null);
   const [resetEmail, setResetEmail] = useState<string | null>(null);
 
@@ -145,7 +145,7 @@ export default function App() {
 
           // Only restore saved page if the user is authenticated and it's a valid protected page
           const savedPage = localStorage.getItem('currentPage') as Page;
-          if (savedPage && (savedPage.includes('dashboard') || savedPage === 'results' || savedPage === 'voting')) {
+          if (savedPage && PROTECTED_PAGES.includes(savedPage)) {
             setCurrentPage(savedPage);
           } else if (user.role === 'admin') {
             setCurrentPage('admin-dashboard');
