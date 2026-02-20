@@ -78,6 +78,8 @@ export default function App() {
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [studentVotes, setStudentVotes] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [resetToken, setResetToken] = useState<string | null>(null);
+  const [resetEmail, setResetEmail] = useState<string | null>(null);
 
   // A set of pages that require authentication — never accessible via direct URL
   const PROTECTED_PAGES: Page[] = ['admin-dashboard', 'student-dashboard', 'voting', 'results'];
@@ -93,7 +95,9 @@ export default function App() {
         const emailParam = params.get('email');
 
         if (tokenParam && action === 'reset-password') {
-          console.log('Reset password link detected. Entering reset mode.');
+          console.log('Reset password link detected. Capturing token.');
+          setResetToken(tokenParam);
+          setResetEmail(emailParam);
           setCurrentPage('reset-password');
           setIsLoading(false);
           return;
@@ -528,17 +532,20 @@ export default function App() {
         );
 
       case "reset-password": {
-        const params = new URLSearchParams(window.location.search);
         return (
           <ResetPassword
-            token={params.get('token') || ''}
-            email={params.get('email') || ''}
+            token={resetToken || ''}
+            email={resetEmail || ''}
             onBack={() => {
               window.history.replaceState({}, '', window.location.pathname);
+              setResetToken(null);
+              setResetEmail(null);
               setCurrentPage("student-login");
             }}
             onSuccess={() => {
               window.history.replaceState({}, '', window.location.pathname);
+              setResetToken(null);
+              setResetEmail(null);
               handleForgotPasswordSuccess();
             }}
           />

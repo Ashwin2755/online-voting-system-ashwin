@@ -130,18 +130,18 @@ export function ResultsPage({ election, onBack }: ResultsPageProps) {
                       transition={{ type: "spring", delay: 0.2 }}
                       className="relative shrink-0"
                     >
-                      <div className="absolute inset-0 bg-amber-400/20 rounded-[3rem] blur-2xl animate-pulse"></div>
-                      <div className="relative w-48 h-48 sm:w-64 sm:h-64 rounded-[2.5rem] p-1.5 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-2xl">
-                        <div className="w-full h-full rounded-[2.3rem] overflow-hidden bg-white flex items-center justify-center border-4 border-white/20">
+                      <div className="absolute inset-0 bg-amber-400/20 rounded-[2.5rem] blur-2xl animate-pulse"></div>
+                      <div className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-[2.2rem] p-1 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-2xl">
+                        <div className="w-full h-full rounded-[2.1rem] overflow-hidden bg-white flex items-center justify-center border-4 border-white/20">
                           {winner.photoUrl ? (
                             <img src={winner.photoUrl} alt={winner.name} className="w-full h-full object-cover" />
                           ) : (
-                            <User className="w-24 h-24 text-slate-200" />
+                            <User className="w-16 h-16 text-slate-200" />
                           )}
                         </div>
                         {/* Floating Rank Badge */}
-                        <div className="absolute -top-4 -right-4 w-16 h-16 bg-amber-400 rounded-2xl flex items-center justify-center shadow-xl border-4 border-indigo-900 rotate-12">
-                          <Trophy className="w-8 h-8 text-indigo-900 fill-indigo-900/20" />
+                        <div className="absolute -top-2 -right-2 w-12 h-12 bg-amber-400 rounded-xl flex items-center justify-center shadow-xl border-4 border-indigo-900 rotate-6">
+                          <Trophy className="w-6 h-6 text-indigo-900 fill-indigo-900/20" />
                         </div>
                       </div>
                     </motion.div>
@@ -163,14 +163,14 @@ export function ResultsPage({ election, onBack }: ResultsPageProps) {
                           {winner.percentage}% <span className="text-indigo-100 font-medium text-sm ml-1">of total share</span>
                         </p>
                       </div>
-                      <div className="pt-4 flex flex-wrap justify-center md:justify-start gap-3">
-                        <div className="bg-white/5 border border-white/10 px-6 py-3 rounded-2xl">
-                          <p className="text-white/40 text-[10px] font-bold uppercase mb-1">Total Impact</p>
-                          <p className="text-white text-xl font-black">{winner.votes} <span className="text-xs font-medium text-white/60">Votes</span></p>
+                      <div className="pt-2 flex flex-wrap justify-center md:justify-start gap-3">
+                        <div className="bg-white/5 border border-white/10 px-5 py-3 rounded-xl">
+                          <p className="text-white/40 text-[9px] font-bold uppercase mb-0.5">Total Impact</p>
+                          <p className="text-white text-lg font-black">{winner.votes} <span className="text-[10px] font-medium text-white/60">Votes</span></p>
                         </div>
-                        <div className="bg-white/5 border border-white/10 px-6 py-3 rounded-2xl">
-                          <p className="text-white/40 text-[10px] font-bold uppercase mb-1">Department</p>
-                          <p className="text-white text-xl font-black truncate max-w-[150px]">{winner.department}</p>
+                        <div className="bg-white/5 border border-white/10 px-5 py-3 rounded-xl">
+                          <p className="text-white/40 text-[9px] font-bold uppercase mb-0.5">Department</p>
+                          <p className="text-white text-lg font-black truncate max-w-[120px]">{winner.department}</p>
                         </div>
                       </div>
                     </div>
@@ -305,30 +305,25 @@ export function ResultsPage({ election, onBack }: ResultsPageProps) {
                                 {idx + 1}
                               </div>
                             </td>
-                            <td className="px-6 py-6">
-                              <div className="flex items-center gap-5">
+                            <td className="px-6 py-5">
+                              <div className="flex items-center gap-4">
                                 <div className="relative shrink-0">
-                                  <div className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-white shadow-md bg-slate-100 group-hover:scale-105 transition-transform">
+                                  <div className="w-12 h-12 rounded-xl overflow-hidden border-2 border-white shadow-md bg-slate-100">
                                     {cand.photoUrl ? (
                                       <img src={cand.photoUrl} alt="" className="w-full h-full object-cover" />
                                     ) : (
                                       <div className="w-full h-full flex items-center justify-center text-slate-300">
-                                        <User className="w-6 h-6" />
+                                        <User className="w-5 h-5" />
                                       </div>
                                     )}
                                   </div>
-                                  {idx === 0 && (
-                                    <div className="absolute -top-2 -right-2 bg-amber-400 p-1 rounded-full border-2 border-white animate-bounce">
-                                      <Trophy className="w-3 h-3 text-white fill-current" />
-                                    </div>
-                                  )}
                                 </div>
                                 <div className="min-w-0">
-                                  <p className="text-slate-900 font-black text-base group-hover:text-indigo-600 transition-colors uppercase truncate">
+                                  <p className="text-slate-900 font-black text-sm group-hover:text-indigo-600 transition-colors uppercase truncate">
                                     {cand.name}
                                   </p>
-                                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider truncate">
-                                    {cand.position || 'Representative'} • {cand.department}
+                                  <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider truncate">
+                                    {cand.department}
                                   </p>
                                 </div>
                               </div>
