@@ -79,14 +79,14 @@ export default function App() {
   const [studentVotes, setStudentVotes] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
+  // A set of pages that require authentication — never accessible via direct URL
+  const PROTECTED_PAGES: Page[] = ['admin-dashboard', 'student-dashboard', 'voting', 'results'];
+
   // Restore session and page on mount
   useEffect(() => {
     const restoreSession = async () => {
       try {
-        const savedPage = localStorage.getItem('currentPage') as Page;
-        const token = localStorage.getItem('token');
-
-        // Check for reset password token in URL
+        // Check for reset password token in URL — the ONLY page allowed via URL param
         const params = new URLSearchParams(window.location.search);
         if (params.get('token') && params.get('action') === 'reset-password') {
           setCurrentPage('reset-password');
@@ -94,13 +94,21 @@ export default function App() {
           return;
         }
 
-        // Quick exit if no token exists - no need to verify
+        // Clean any ?page= param from URL immediately so it can't be bookmarked/shared
+        if (params.get('page')) {
+          window.history.replaceState({}, '', window.location.pathname);
+        }
+
+        const token = localStorage.getItem('token');
+
+        // No token — stay on landing, don't restore any page
         if (!token) {
+          localStorage.removeItem('currentPage');
           setIsLoading(false);
           return;
         }
 
-        // Use the new verifySession with timeout to get current user
+        // Verify session with the backend
         const user = await apiService.verifySession(5000);
 
         if (user) {
@@ -124,7 +132,8 @@ export default function App() {
             }
           }
 
-          // Restore page if it was a dashboard, results, or voting page
+          // Only restore saved page if the user is authenticated and it's a valid protected page
+          const savedPage = localStorage.getItem('currentPage') as Page;
           if (savedPage && (savedPage.includes('dashboard') || savedPage === 'results' || savedPage === 'voting')) {
             setCurrentPage(savedPage);
           } else if (user.role === 'admin') {
@@ -132,6 +141,11 @@ export default function App() {
           } else if (user.role === 'student') {
             setCurrentPage('student-dashboard');
           }
+        } else {
+          // Session invalid — clear storage and stay on landing
+          localStorage.removeItem('user');
+          localStorage.removeItem('token');
+          localStorage.removeItem('currentPage');
         }
       } catch (e) {
         // Session might be expired, clear everything
@@ -149,17 +163,23 @@ export default function App() {
   // Handle browser back/forward buttons
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
+      // Only navigate to a page stored in history state (state we pushed ourselves)
+      // Never read ?page= from URL — it is unsafe for protected pages
       if (event.state && event.state.page) {
-        setCurrentPage(event.state.page);
-      } else {
-        // Fallback for history entries without state (e.g., initial page load)
-        const params = new URLSearchParams(window.location.search);
-        const pageParam = params.get('page') as Page;
-        if (pageParam) {
-          setCurrentPage(pageParam);
-        } else {
-          setCurrentPage('landing');
+        const targetPage = event.state.page as Page;
+        // If the target is a protected page, only allow if the user is authenticated
+        if (PROTECTED_PAGES.includes(targetPage)) {
+          const token = localStorage.getItem('token');
+          if (!token) {
+            // Not authenticated — go back to landing and clean URL
+            window.history.replaceState({ page: 'landing' }, '', window.location.pathname);
+            setCurrentPage('landing');
+            return;
+          }
         }
+        setCurrentPage(targetPage);
+      } else {
+        setCurrentPage('landing');
       }
     };
 
@@ -167,16 +187,20 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Sync state to URL and History
+  // Sync state to browser history (but do NOT expose protected pages in URL)
   useEffect(() => {
-    // Don't push state if we are already on this page (to avoid duplicates or loops on back button)
     const currentState = window.history.state;
     if (currentState?.page !== currentPage) {
-      // Using query params for sharing links (optional but helpful)
-      // Or just maintaining state
-      const url = new URL(window.location.href);
-      url.searchParams.set('page', currentPage);
-      window.history.pushState({ page: currentPage }, '', url.toString());
+      // For protected pages: store state but keep URL clean (no ?page= param)
+      if (PROTECTED_PAGES.includes(currentPage)) {
+        window.history.pushState({ page: currentPage }, '', window.location.pathname);
+      } else if (currentPage === 'reset-password') {
+        // Keep reset-password URL as-is (it has a token in it)
+        window.history.pushState({ page: currentPage }, '', window.location.href);
+      } else {
+        // For public pages just clean the URL
+        window.history.pushState({ page: currentPage }, '', window.location.pathname);
+      }
     }
   }, [currentPage]);
 
@@ -451,6 +475,8 @@ export default function App() {
     setSelectedElection(null);
     setStudentVotes([]);
     setRefreshKey(0);
+    // Clean the URL and go to landing — prevents back-button re-entry into protected pages
+    window.history.replaceState({ page: 'landing' }, '', window.location.pathname);
     setCurrentPage("landing");
     toast.info("Logged out successfully");
   };

@@ -628,11 +628,13 @@ app.get('/auth/verify', async (req, res) => {
 });
 
 app.post('/auth/logout', (req, res) => {
-  // Clear the token cookie with proper attributes for cross-domain support
+  // Clear the token cookie — MUST use the same attributes that were used when setting it
+  // Login always sets: secure:true, sameSite:'none' (for cross-domain Netlify→Render)
+  // So clearCookie MUST also use those same attributes, otherwise the browser ignores it
   res.clearCookie('token', {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    secure: true,
+    sameSite: 'none',
     path: '/'
   });
   res.json({ message: 'Logged out successfully' });
