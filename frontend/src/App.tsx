@@ -129,6 +129,8 @@ export default function App() {
             console.log('Session verified successfully for:', user.role);
             setCurrentUser(user);
 
+            const savedPage = localStorage.getItem('currentPage') as Page;
+
             // If it's a student, restore student state
             if (user.role === 'student') {
               setCurrentStudent({
@@ -147,10 +149,31 @@ export default function App() {
               }
             }
 
+            // Restore any pending election context (for results or voting)
+            const savedElectionId = localStorage.getItem('selectedElectionId');
+            if (savedElectionId && (savedPage === 'results' || savedPage === 'voting')) {
+              console.log('Restoring election context for ID:', savedElectionId);
+              try {
+                const election = await apiService.getElectionById(savedElectionId);
+                if (election) {
+                  setSelectedElectionId(savedElectionId);
+                  setSelectedElection(election);
+                }
+              } catch (err) {
+                console.error('Failed to restore election details:', err);
+                // If we can't get the election, falling back to dashboard is safer
+                setCurrentPage(user.role === 'admin' ? 'admin-dashboard' : 'student-dashboard');
+              }
+            }
+
             // Only restore saved page if the user is authenticated and it's a valid protected page
-            const savedPage = localStorage.getItem('currentPage') as Page;
             if (savedPage && PROTECTED_PAGES.includes(savedPage)) {
-              setCurrentPage(savedPage);
+              if (savedPage === 'results' || savedPage === 'voting') {
+                // Already handled election restoration above
+                setCurrentPage(savedPage);
+              } else {
+                setCurrentPage(savedPage);
+              }
             } else if (user.role === 'admin') {
               setCurrentPage('admin-dashboard');
             } else if (user.role === 'student') {
@@ -236,7 +259,15 @@ export default function App() {
     if (currentPage !== 'landing') {
       localStorage.setItem('currentPage', currentPage);
     }
-  }, [currentPage]);
+
+    // Also sync selectedElectionId if it's set
+    if (selectedElectionId) {
+      localStorage.setItem('selectedElectionId', selectedElectionId);
+    } else if (currentPage !== 'results' && currentPage !== 'voting') {
+      // Clear it if we aren't on a page that needs it
+      localStorage.removeItem('selectedElectionId');
+    }
+  }, [currentPage, selectedElectionId]);
 
   // Mock data
   const [elections, setElections] = useState<Election[]>([

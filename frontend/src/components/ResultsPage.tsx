@@ -35,7 +35,7 @@ export function ResultsPage({ election, onBack }: ResultsPageProps) {
     }
     // Scroll to top on mount
     window.scrollTo(0, 0);
-  }, [election]);
+  }, [election, localStorage.getItem('token')]);
 
   const loadResults = async () => {
     try {
