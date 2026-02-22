@@ -1,0 +1,2 @@
+--- Starting API Tests ---
+❌ Health Check Error: fetch failed
