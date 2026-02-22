@@ -132,6 +132,11 @@ export interface ResetPasswordResponse {
 class ApiService {
   private getAuthHeaders() {
     const token = localStorage.getItem('token');
+    if (token) {
+      console.log("TOKEN (localStorage):", token);
+    } else {
+      console.log("TOKEN: null");
+    }
     return {
       'Content-Type': 'application/json',
       ...(token && { Authorization: `Bearer ${token}` }),
@@ -149,6 +154,15 @@ class ApiService {
         ...options.headers,
       },
     });
+
+    // Handle session expiry (401 Unauthorized)
+    if (response.status === 401 && !url.includes('/auth/login') && !url.includes('/api/login')) {
+      console.warn('Session expired (401). Clearing storage.');
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      localStorage.removeItem('currentPage');
+      // Dispatch event or just let the app handle the throw
+    }
 
     return response;
   }
@@ -573,14 +587,23 @@ class ApiService {
         localStorage.setItem('user', JSON.stringify(data.user));
       }
       return data.user;
-    } catch (error) {
-      // On timeout or error, try to use cached user data if token exists
+    } catch (error: any) {
+      console.error('Session verification failed:', error.message);
+
+      // If it's a timeout, we MIGHT fall back to cache IF token exists
+      // but if it's a 401 (handled in callApi), we should definitely fail
       const token = localStorage.getItem('token');
       const cachedUser = localStorage.getItem('user');
-      if (token && cachedUser) {
-        console.log('Using cached session data');
+
+      if (error.message === 'Session verification timeout' && token && cachedUser) {
+        console.log('Using cached session data due to timeout');
         return JSON.parse(cachedUser);
       }
+
+      // Always clear on hard failure or invalid token
+      localStorage.removeItem('user');
+      localStorage.removeItem('token');
+      localStorage.removeItem('currentPage');
       throw error;
     }
   }

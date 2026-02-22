@@ -344,7 +344,7 @@ const adminLoginHandler = async (req, res) => {
     const token = jwt.sign(
       { id: admin._id, username: admin.username, role: 'admin' },
       process.env.JWT_SECRET || 'voting-system-super-secret-key',
-      { expiresIn: '24h' }
+      { expiresIn: '7d' }
     );
 
     // Set cookie
@@ -352,7 +352,7 @@ const adminLoginHandler = async (req, res) => {
       httpOnly: true,
       secure: true, // Always true for cross-site cookies
       sameSite: 'none',
-      maxAge: 24 * 60 * 60 * 1000 // 24 hours
+      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
     });
 
     res.json({
@@ -429,7 +429,7 @@ const studentLoginHandler = async (req, res) => {
     const token = jwt.sign(
       { id: student._id, email: student.email, studentId: student.studentId, role: 'student' },
       process.env.JWT_SECRET || 'voting-system-super-secret-key',
-      { expiresIn: '24h' }
+      { expiresIn: '7d' }
     );
 
     // Set cookie
@@ -437,7 +437,7 @@ const studentLoginHandler = async (req, res) => {
       httpOnly: true,
       secure: true, // Always true for cross-site cookies
       sameSite: 'none',
-      maxAge: 24 * 60 * 60 * 1000 // 24 hours
+      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
     });
 
     res.json({

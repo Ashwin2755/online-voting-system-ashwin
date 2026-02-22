@@ -77,7 +77,7 @@ export default function App() {
   const [selectedElection, setSelectedElection] = useState<any | null>(null);
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [studentVotes, setStudentVotes] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [resetToken, setResetToken] = useState<string | null>(null);
   const [resetEmail, setResetEmail] = useState<string | null>(null);
 
@@ -87,6 +87,7 @@ export default function App() {
   // Restore session and page on mount
   useEffect(() => {
     const restoreSession = async () => {
+      console.log('Restoring session...');
       try {
         // Check for reset password token in URL — the ONLY page allowed via URL param
         const params = new URLSearchParams(window.location.search);
@@ -110,59 +111,74 @@ export default function App() {
         }
 
         const token = localStorage.getItem('token');
+        console.log("Session Restoration TOKEN:", token ? "Found" : "Not Found");
 
         // IMPROVEMENT: No token? Go straight to landing instantly. 
-        // Reduces white screen for new/logged-out users.
         if (!token) {
           localStorage.removeItem('currentPage');
+          setCurrentPage('landing');
           setIsLoading(false);
           return;
         }
 
         // Verify session with the backend - Only hits this if token exists
-        const user = await apiService.verifySession(3500); // Slightly shorter timeout for snappier feel
+        try {
+          const user = await apiService.verifySession(4000);
 
-        if (user) {
-          setCurrentUser(user);
+          if (user) {
+            console.log('Session verified successfully for:', user.role);
+            setCurrentUser(user);
 
-          // If it's a student, restore student state
-          if (user.role === 'student') {
-            setCurrentStudent({
-              fullName: user.fullName || '',
-              email: user.email,
-              studentId: user.studentId || '',
-              department: user.department || '',
-              year: user.year || ''
-            });
+            // If it's a student, restore student state
+            if (user.role === 'student') {
+              setCurrentStudent({
+                fullName: user.fullName || '',
+                email: user.email,
+                studentId: user.studentId || '',
+                department: user.department || '',
+                year: user.year || ''
+              });
 
-            // Lazy load student votes (don't block initial render)
-            if (user.studentId) {
-              apiService.getStudentVotes(user.studentId)
-                .then(votes => setStudentVotes(votes || []))
-                .catch(() => setStudentVotes([]));
+              // Lazy load student votes (don't block initial render)
+              if (user.studentId) {
+                apiService.getStudentVotes(user.studentId)
+                  .then(votes => setStudentVotes(votes || []))
+                  .catch(() => setStudentVotes([]));
+              }
             }
-          }
 
-          // Only restore saved page if the user is authenticated and it's a valid protected page
-          const savedPage = localStorage.getItem('currentPage') as Page;
-          if (savedPage && PROTECTED_PAGES.includes(savedPage)) {
-            setCurrentPage(savedPage);
-          } else if (user.role === 'admin') {
-            setCurrentPage('admin-dashboard');
-          } else if (user.role === 'student') {
-            setCurrentPage('student-dashboard');
+            // Only restore saved page if the user is authenticated and it's a valid protected page
+            const savedPage = localStorage.getItem('currentPage') as Page;
+            if (savedPage && PROTECTED_PAGES.includes(savedPage)) {
+              setCurrentPage(savedPage);
+            } else if (user.role === 'admin') {
+              setCurrentPage('admin-dashboard');
+            } else if (user.role === 'student') {
+              setCurrentPage('student-dashboard');
+            }
+          } else {
+            // Session invalid — clear storage and stay on landing
+            console.warn('Session verification returned no user');
+            localStorage.removeItem('user');
+            localStorage.removeItem('token');
+            localStorage.removeItem('currentPage');
+            setCurrentPage('landing');
           }
-        } else {
-          // Session invalid — clear storage and stay on landing
+        } catch (verifyErr: any) {
+          console.error('Session verification error:', verifyErr.message);
+          // If verifySession specifically threw/handled a 401, it cleared storage already
+          // But we must ensure we navigate to landing and stop loading
           localStorage.removeItem('user');
           localStorage.removeItem('token');
           localStorage.removeItem('currentPage');
+          setCurrentPage('landing');
         }
-      } catch (e) {
-        // Session might be expired, clear everything
+      } catch (e: any) {
+        console.error('Core restoration error:', e.message);
         localStorage.removeItem('user');
         localStorage.removeItem('token');
         localStorage.removeItem('currentPage');
+        setCurrentPage('landing');
       } finally {
         setIsLoading(false);
       }
