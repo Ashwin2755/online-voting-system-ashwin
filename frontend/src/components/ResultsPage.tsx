@@ -58,6 +58,21 @@ export function ResultsPage({ election, onBack }: ResultsPageProps) {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* Formal Print Header (Only visible when printing) */}
+      <div className="hidden print:block p-8 mb-10 border-b-2 border-slate-200">
+        <div className="flex justify-between items-center mb-6">
+          <div className="space-y-1">
+            <h1 className="text-3xl font-black text-slate-900 tracking-tight">Nandha Engineering College</h1>
+            <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">Official Election Certification Report</p>
+          </div>
+          <div className="text-right">
+            <div className="text-sm font-bold text-slate-900">{new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</div>
+            <div className="text-[10px] text-slate-400 uppercase tracking-tighter">System Generated Report</div>
+          </div>
+        </div>
+        <div className="h-1.5 bg-gradient-to-r from-indigo-600 to-indigo-400 rounded-full"></div>
+      </div>
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10 print:hidden">
           <div className="space-y-2">
