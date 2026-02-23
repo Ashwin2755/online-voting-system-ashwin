@@ -15,11 +15,13 @@ import { Header } from "./Header";
 interface AdminDashboardProps {
   onLogout: () => void;
   onPublishResult: (electionId: string) => void;
+  onViewResults: (electionId: string) => void;
 }
 
 export function AdminDashboard({
   onLogout,
   onPublishResult,
+  onViewResults,
 }: AdminDashboardProps) {
   const [elections, setElections] = useState<Election[]>([]);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
@@ -400,14 +402,25 @@ export function AdminDashboard({
                               </span>
 
                               {displayStatus === "Ended" ? (
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="text-[#1e3a8a] hover:text-[#d4af37] p-0 h-auto font-medium"
-                                  onClick={() => onPublishResult(election._id)}
-                                >
-                                  Publish <TrendingUp className="w-3 h-3 ml-1" />
-                                </Button>
+                                election.isPublished ? (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-[#1e3a8a] hover:text-[#d4af37] p-0 h-auto font-medium"
+                                    onClick={() => onViewResults(election._id)}
+                                  >
+                                    View Results <BarChart3 className="w-3 h-3 ml-1" />
+                                  </Button>
+                                ) : (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-[#1e3a8a] hover:text-[#d4af37] p-0 h-auto font-medium"
+                                    onClick={() => onPublishResult(election._id)}
+                                  >
+                                    Publish <TrendingUp className="w-3 h-3 ml-1" />
+                                  </Button>
+                                )
                               ) : (
                                 <span className="text-xs font-semibold text-gray-500 flex items-center">
                                   <Users className="w-3 h-3 mr-1" />
