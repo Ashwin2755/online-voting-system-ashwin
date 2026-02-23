@@ -61,8 +61,10 @@ export function ResultsPage({ election, onBack }: ResultsPageProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         <Header
           title={election.title}
-          subtitle="Election Certification Dashboard"
+          subtitle="Official Election Results"
           onLogout={onBack}
+          buttonText="Back to Dashboard"
+          buttonIcon={<ArrowLeft className="w-4 h-4 mr-2" />}
         />
 
         <main className="mt-8">
@@ -115,51 +117,72 @@ export function ResultsPage({ election, onBack }: ResultsPageProps) {
                 animate={{ opacity: 1 }}
                 className="space-y-8"
               >
-                {/* Winner Card - High Impact */}
+                {/* Winner Card - Professional Redesign */}
                 {winner && winner.votes > 0 ? (
                   <motion.div
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="bg-gradient-to-br from-indigo-600 to-indigo-900 rounded-2xl sm:rounded-3xl p-8 sm:p-12 text-center text-white shadow-2xl relative overflow-hidden"
+                    className="bg-white rounded-3xl p-8 sm:p-12 text-center text-slate-900 shadow-xl border border-indigo-50 relative overflow-hidden"
                   >
-                    {/* Background Accent */}
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-32 -mt-32 blur-3xl"></div>
-                    <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-500/10 rounded-full -ml-32 -mb-32 blur-3xl"></div>
+                    {/* Professional Background Accent */}
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50/50 rounded-full -mr-32 -mt-32 blur-3xl"></div>
 
                     <div className="relative flex flex-col items-center">
-                      <div className="relative mb-6">
-                        <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl overflow-hidden border-4 border-white shadow-2xl relative">
-                          {winner.photoUrl ? (
-                            <img src={winner.photoUrl} className="w-full h-full object-cover" alt={winner.name} />
-                          ) : (
-                            <div className="w-full h-full bg-indigo-400 flex items-center justify-center">
-                              <User className="w-16 h-16 text-white" />
-                            </div>
-                          )}
-                        </div>
-                        <div className="absolute -bottom-4 -right-4 bg-white text-indigo-700 rounded-full p-2.5 shadow-xl border-4 border-indigo-700">
-                          <Trophy className="w-6 h-6 sm:w-8 sm:h-8" />
-                        </div>
+                      <div className="bg-indigo-100 p-4 rounded-full mb-6">
+                        <Trophy className="w-12 h-12 text-indigo-600" />
                       </div>
 
-                      <h1 className="text-3xl sm:text-4xl font-black mb-2 tracking-tight">
+                      <div className="uppercase tracking-[0.2em] text-indigo-600 font-black text-sm mb-4">
+                        Elected Representative
+                      </div>
+
+                      <h1 className="text-4xl sm:text-5xl font-black mb-2 tracking-tight text-slate-900">
                         {winner.name}
                       </h1>
 
-                      <p className="text-indigo-100 text-lg font-medium mb-8">
-                        {winner.position} • {winner.percentage}% Vote Share
+                      <p className="text-slate-500 text-lg font-medium mb-10">
+                        {winner.position} • {winner.percentage}% Majority
                       </p>
 
-                      <div className="flex gap-12 sm:gap-20">
+                      <div className="flex gap-12 sm:gap-24 w-full max-w-2xl justify-center">
                         <div className="text-center">
-                          <div className="text-4xl sm:text-5xl font-black">{winner.votes}</div>
-                          <div className="text-indigo-200 text-xs sm:text-sm font-bold uppercase mt-1">Total Votes</div>
+                          <div className="text-4xl sm:text-5xl font-black text-indigo-600">{winner.votes}</div>
+                          <div className="text-slate-400 text-xs sm:text-sm font-bold uppercase mt-2 tracking-widest">Total Votes</div>
                         </div>
-                        <div className="w-px h-16 bg-white/20 self-center"></div>
+                        <div className="w-px h-16 bg-slate-100 self-center"></div>
                         <div className="text-center">
-                          <div className="text-4xl sm:text-5xl font-black">{winner.department || 'N/A'}</div>
-                          <div className="text-indigo-200 text-xs sm:text-sm font-bold uppercase mt-1">Department</div>
+                          <div className="text-4xl sm:text-5xl font-black text-slate-800">{winner.department || 'N/A'}</div>
+                          <div className="text-slate-400 text-xs sm:text-sm font-bold uppercase mt-2 tracking-widest">Department</div>
                         </div>
+                      </div>
+
+                      <div className="mt-12 flex flex-wrap gap-4 justify-center no-print">
+                        <Button
+                          onClick={() => {
+                            if (navigator.share) {
+                              navigator.share({
+                                title: `Election Results: ${election.title}`,
+                                text: `${winner.name} has won the election for ${winner.position} with ${winner.votes} votes!`,
+                                url: window.location.href,
+                              }).catch(console.error);
+                            } else {
+                              navigator.clipboard.writeText(window.location.href);
+                              alert("Link copied to clipboard!");
+                            }
+                          }}
+                          className="bg-slate-900 hover:bg-slate-800 text-white px-8 py-6 rounded-2xl font-bold flex items-center gap-2 shadow-lg shadow-slate-200"
+                        >
+                          <Share2 className="w-5 h-5" />
+                          Share Result
+                        </Button>
+                        <Button
+                          onClick={() => window.print()}
+                          variant="outline"
+                          className="border-slate-200 text-slate-600 hover:bg-slate-50 px-8 py-6 rounded-2xl font-bold flex items-center gap-2"
+                        >
+                          <Download className="w-5 h-5" />
+                          Download PDF
+                        </Button>
                       </div>
                     </div>
                   </motion.div>
@@ -223,15 +246,7 @@ export function ResultsPage({ election, onBack }: ResultsPageProps) {
                             {index + 1}
                           </div>
 
-                          <div className="w-12 h-12 rounded-xl overflow-hidden shadow-md group-hover:scale-110 transition-transform">
-                            {c.photoUrl ? (
-                              <img src={c.photoUrl} className="w-full h-full object-cover" alt={c.name} />
-                            ) : (
-                              <div className="w-full h-full bg-slate-200 flex items-center justify-center text-slate-400">
-                                <User className="w-6 h-6" />
-                              </div>
-                            )}
-                          </div>
+                          {/* Photo Removed for Professional Look */}
 
                           <div>
                             <div className="font-bold text-slate-800 text-lg group-hover:text-indigo-600 transition-colors">
@@ -261,8 +276,22 @@ export function ResultsPage({ election, onBack }: ResultsPageProps) {
         </main>
       </div>
 
-      {/* Floating Back Button */}
-      <motion.div className="fixed bottom-8 right-8 z-50">
+      {/* Print Styles */}
+      <style>{`
+        @media print {
+          .no-print { display: none !important; }
+          body { background: white !important; }
+          .min-h-screen { min-h-0 !important; }
+          .shadow-xl, .shadow-2xl, .shadow-lg { shadow: none !important; }
+          .rounded-3xl { border: 1px solid #e2e8f0 !important; }
+          header { background: white !important; border-bottom: 2px solid #d4af37 !important; }
+          header h1 { color: #1e3a8a !important; }
+          header p { color: #d4af37 !important; }
+        }
+      `}</style>
+
+      {/* Floating Back Button - Hidden on Print */}
+      <motion.div className="fixed bottom-8 right-8 z-50 no-print">
         <Button
           onClick={onBack}
           className="h-14 px-8 rounded-2xl bg-slate-900 hover:bg-indigo-600 text-white shadow-2xl shadow-indigo-200 transition-all font-black flex items-center gap-2 group"

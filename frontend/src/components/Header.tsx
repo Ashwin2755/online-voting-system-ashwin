@@ -7,9 +7,11 @@ interface HeaderProps {
     title: string;
     subtitle?: string;
     onLogout: () => void;
+    buttonText?: string;
+    buttonIcon?: React.ReactNode;
 }
 
-export function Header({ title, subtitle, onLogout }: HeaderProps) {
+export function Header({ title, subtitle, onLogout, buttonText = "Logout", buttonIcon = <LogOut className="w-4 h-4 mr-2" /> }: HeaderProps) {
     return (
         <header className="bg-gradient-to-r from-[#1e3a8a] to-[#3b82f6]/80 shadow-lg border-b-4 border-[#d4af37]">
             <div className="container mx-auto px-6 py-4">
@@ -28,8 +30,8 @@ export function Header({ title, subtitle, onLogout }: HeaderProps) {
                         variant="outline"
                         className="border-[#d4af37] text-[#d4af37] hover:bg-[#d4af37] hover:text-[#1e3a8a] font-bold shadow-md transition-all duration-300"
                     >
-                        <LogOut className="w-4 h-4 mr-2" />
-                        Logout
+                        {buttonIcon}
+                        {buttonText}
                     </Button>
                 </div>
             </div>
