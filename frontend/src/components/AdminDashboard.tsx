@@ -195,7 +195,7 @@ export function AdminDashboard({
     <div className="min-h-screen bg-gradient-to-br from-[#d4af37]/10 via-white to-[#1e3a8a]/10">
       {/* Header */}
       <Header
-        title="Admin Dashboard"
+        title="Admin Portal"
         userName={user?.name || "Admin"}
         onBack={onLogout}
         buttonText="Logout"

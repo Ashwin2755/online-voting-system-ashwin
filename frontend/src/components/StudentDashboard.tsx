@@ -134,8 +134,8 @@ export function StudentDashboard({
     <div className="min-h-screen bg-gradient-to-br from-[#d4af37]/10 via-white to-[#1e3a8a]/10">
       {/* Header */}
       <Header
-        title="Student Dashboard"
-        userName={student?.fullName || "Student"}
+        title="Student Portal"
+        userName={student?.fullName || student?.name || "Student"}
         onBack={onLogout}
         buttonText="Logout"
         buttonIcon={<LogOut className="w-4 h-4" />}

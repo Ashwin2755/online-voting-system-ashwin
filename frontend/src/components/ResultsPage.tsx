@@ -49,7 +49,7 @@ export function ResultsPage({
 
       {/* HEADER */}
       <Header
-        title={currentUser?.role === 'admin' ? "Admin Dashboard" : "Student Dashboard"}
+        title={currentUser?.role === 'admin' ? "Admin Portal" : "Student Portal"}
         userName={currentUser?.name || "Voter"}
         onBack={onBack}
       />
@@ -159,41 +159,33 @@ export function ResultsPage({
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full table-fixed border-collapse">
-
+                <table className="w-full border-collapse table-fixed">
                   <thead>
                     <tr className="border-b text-left text-xs uppercase text-slate-400">
-                      <th className="pb-4 w-20">Rank</th>
-                      <th className="pb-4 w-1/3">Candidate</th>
-                      <th className="pb-4 w-1/3">Department</th>
-                      <th className="pb-4 text-right w-40">Votes</th>
+                      <th className="pb-4 px-4 w-[15%]">Rank</th>
+                      <th className="pb-4 px-4 w-[35%]">Candidate</th>
+                      <th className="pb-4 px-4 w-[25%]">Department</th>
+                      <th className="pb-4 px-4 w-[25%] text-right">Votes</th>
                     </tr>
                   </thead>
-
                   <tbody>
                     {standings.map((c: any, index: number) => (
-                      <tr key={c._id} className="border-b last:border-0 hover:bg-slate-50">
-
-                        <td className="py-5 font-semibold">
+                      <tr key={c._id} className="border-b last:border-0 hover:bg-slate-50 transition-colors">
+                        <td className="py-5 px-4 font-bold text-slate-700">
                           {index + 1}
                         </td>
-
-                        <td className="py-5 font-medium">
+                        <td className="py-5 px-4 font-semibold text-slate-900 truncate">
                           {c.name}
                         </td>
-
-                        <td className="py-5 text-slate-600">
+                        <td className="py-5 px-4 text-slate-600 truncate">
                           {c.department}
                         </td>
-
-                        <td className="py-5 text-right font-semibold">
-                          {c.votes} ({c.percentage}%)
+                        <td className="py-5 px-4 text-right font-bold text-indigo-700 whitespace-nowrap">
+                          {c.votes} <span className="text-xs text-slate-400 ml-1">({c.percentage}%)</span>
                         </td>
-
                       </tr>
                     ))}
                   </tbody>
-
                 </table>
               </div>
             </div>
