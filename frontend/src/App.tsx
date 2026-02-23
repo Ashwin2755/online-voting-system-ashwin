@@ -150,7 +150,9 @@ export default function App() {
             }
 
             // Restore any pending election context (for results or voting)
+            let electionRestored = false;
             const savedElectionId = localStorage.getItem('selectedElectionId');
+
             if (savedElectionId && (savedPage === 'results' || savedPage === 'voting')) {
               console.log('Restoring election context for ID:', savedElectionId);
               try {
@@ -158,19 +160,18 @@ export default function App() {
                 if (election) {
                   setSelectedElectionId(savedElectionId);
                   setSelectedElection(election);
+                  electionRestored = true;
                 }
               } catch (err) {
                 console.error('Failed to restore election details:', err);
-                // If we can't get the election, falling back to dashboard is safer
-                setCurrentPage(user.role === 'admin' ? 'admin-dashboard' : 'student-dashboard');
               }
             }
 
-            // Only restore saved page if the user is authenticated and it's a valid protected page
+            // Determine which page to show
             if (savedPage && PROTECTED_PAGES.includes(savedPage)) {
-              if (savedPage === 'results' || savedPage === 'voting') {
-                // Already handled election restoration above
-                setCurrentPage(savedPage);
+              if ((savedPage === 'results' || savedPage === 'voting') && !electionRestored) {
+                console.warn('Election data missing for results/voting page. Falling back to dashboard.');
+                setCurrentPage(user.role === 'admin' ? 'admin-dashboard' : 'student-dashboard');
               } else {
                 setCurrentPage(savedPage);
               }
