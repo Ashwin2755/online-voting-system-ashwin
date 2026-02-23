@@ -63,7 +63,7 @@ export function ResultsPage({ election, onBack }: ResultsPageProps) {
           title={election.title}
           subtitle="Official Election Results"
           onLogout={onBack}
-          buttonText="Back to Dashboard"
+          buttonText="Back"
           buttonIcon={<ArrowLeft className="w-4 h-4 mr-2" />}
         />
 
@@ -144,12 +144,17 @@ export function ResultsPage({ election, onBack }: ResultsPageProps) {
                         {winner.position} • {winner.percentage}% Majority
                       </p>
 
-                      <div className="flex gap-12 sm:gap-24 w-full max-w-2xl justify-center">
+                      <div className="flex gap-8 sm:gap-16 w-full max-w-4xl justify-center items-center">
                         <div className="text-center">
-                          <div className="text-4xl sm:text-5xl font-black text-indigo-600">{winner.votes}</div>
+                          <div className="text-4xl sm:text-5xl font-black text-indigo-600">{winner.percentage}%</div>
+                          <div className="text-slate-400 text-xs sm:text-sm font-bold uppercase mt-2 tracking-widest">Vote Share</div>
+                        </div>
+                        <div className="w-px h-16 bg-slate-100 hidden sm:block"></div>
+                        <div className="text-center">
+                          <div className="text-4xl sm:text-5xl font-black text-slate-800">{winner.votes}</div>
                           <div className="text-slate-400 text-xs sm:text-sm font-bold uppercase mt-2 tracking-widest">Total Votes</div>
                         </div>
-                        <div className="w-px h-16 bg-slate-100 self-center"></div>
+                        <div className="w-px h-16 bg-slate-100 hidden sm:block"></div>
                         <div className="text-center">
                           <div className="text-4xl sm:text-5xl font-black text-slate-800">{winner.department || 'N/A'}</div>
                           <div className="text-slate-400 text-xs sm:text-sm font-bold uppercase mt-2 tracking-widest">Department</div>
@@ -229,45 +234,51 @@ export function ResultsPage({ election, onBack }: ResultsPageProps) {
                     </div>
                   </div>
 
-                  <div className="space-y-4">
-                    {standings.map((c, index) => (
-                      <motion.div
-                        key={c._id}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: index * 0.1 }}
-                        className="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-slate-50 hover:bg-white hover:shadow-xl hover:shadow-indigo-50/50 transition-all border border-transparent hover:border-indigo-100 group"
-                      >
-                        <div className="flex items-center gap-5">
-                          <div className={`w-10 h-10 flex items-center justify-center rounded-full font-black text-sm
-                            ${index === 0 ? 'bg-amber-500 text-white shadow-lg shadow-amber-200' :
-                              index === 1 ? 'bg-slate-300 text-white' :
-                                index === 2 ? 'bg-orange-300 text-white' : 'bg-white text-slate-400 border border-slate-200'}`}>
-                            {index + 1}
-                          </div>
-
-                          {/* Photo Removed for Professional Look */}
-
-                          <div>
-                            <div className="font-bold text-slate-800 text-lg group-hover:text-indigo-600 transition-colors">
-                              {c.name}
-                            </div>
-                            <div className="text-sm font-medium text-slate-400">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left">
+                      <thead>
+                        <tr className="border-b border-slate-100">
+                          <th className="pb-4 pt-2 text-xs font-black text-slate-400 uppercase tracking-widest">Rank</th>
+                          <th className="pb-4 pt-2 text-xs font-black text-slate-400 uppercase tracking-widest">Candidate</th>
+                          <th className="pb-4 pt-2 text-xs font-black text-slate-400 uppercase tracking-widest">Department</th>
+                          <th className="pb-4 pt-2 text-xs font-black text-slate-400 uppercase tracking-widest text-right">Performance</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-50">
+                        {standings.map((c, index) => (
+                          <motion.tr
+                            key={c._id}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: index * 0.05 }}
+                            className="group hover:bg-slate-50/50 transition-colors"
+                          >
+                            <td className="py-4 font-black text-slate-400">
+                              <span className={`w-8 h-8 inline-flex items-center justify-center rounded-lg ${index === 0 ? 'bg-amber-100 text-amber-600' :
+                                  index === 1 ? 'bg-slate-100 text-slate-600' :
+                                    index === 2 ? 'bg-orange-100 text-orange-600' : 'text-slate-300'
+                                }`}>
+                                {index + 1}
+                              </span>
+                            </td>
+                            <td className="py-4">
+                              <div className="font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">
+                                {c.name}
+                              </div>
+                            </td>
+                            <td className="py-4 text-sm font-medium text-slate-500">
                               {c.department}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-col items-end gap-1">
-                          <div className="text-xl font-black text-indigo-600">
-                            {c.percentage}%
-                          </div>
-                          <div className="text-xs font-bold text-slate-400 px-2 py-0.5 bg-white rounded-md border border-slate-100">
-                            {c.votes} Votes
-                          </div>
-                        </div>
-                      </motion.div>
-                    ))}
+                            </td>
+                            <td className="py-4 text-right">
+                              <div className="flex flex-col items-end">
+                                <span className="font-black text-indigo-600">{c.percentage}%</span>
+                                <span className="text-[10px] font-bold text-slate-400 uppercase">{c.votes} Votes</span>
+                              </div>
+                            </td>
+                          </motion.tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
               </motion.div>
