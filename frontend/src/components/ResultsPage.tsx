@@ -22,9 +22,11 @@ import { Header } from "./Header";
 interface ResultsPageProps {
   election: any;
   onBack: () => void;
+  currentUser: any;
+  onLogout: () => void;
 }
 
-export function ResultsPage({ election, onBack }: ResultsPageProps) {
+export function ResultsPage({ election, onBack, currentUser, onLogout }: ResultsPageProps) {
   const [results, setResults] = useState<ElectionResults | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -58,6 +60,12 @@ export function ResultsPage({ election, onBack }: ResultsPageProps) {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Header
+        title={currentUser?.role === 'admin' ? "Admin Portal" : "Student Portal"}
+        subtitle={`Welcome, ${currentUser?.name || 'Voter'}`}
+        onLogout={onLogout}
+      />
+
       {/* Formal Print Header (Only visible when printing) */}
       <div className="hidden print:block p-8 mb-10 border-b-2 border-slate-200">
         <div className="flex justify-between items-center mb-6">

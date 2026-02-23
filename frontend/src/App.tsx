@@ -657,6 +657,8 @@ export default function App() {
         return (
           <ResultsPage
             election={selectedElection}
+            currentUser={currentUser}
+            onLogout={handleLogout}
             onBack={() => setCurrentPage(currentUser?.role === 'admin' ? "admin-dashboard" : "student-dashboard")}
           />
         );
