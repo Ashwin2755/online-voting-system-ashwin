@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
-import { Vote, TrendingUp } from "lucide-react";
+import { Vote, TrendingUp, LogOut } from "lucide-react";
 import { Button } from "./ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { VoterCard } from "./VoterCard";
@@ -134,9 +134,11 @@ export function StudentDashboard({
     <div className="min-h-screen bg-gradient-to-br from-[#d4af37]/10 via-white to-[#1e3a8a]/10">
       {/* Header */}
       <Header
-        title="Student Portal"
-        subtitle={`Welcome, ${student.fullName}`}
-        onLogout={onLogout}
+        title="Student Dashboard"
+        userName={student?.fullName || "Student"}
+        onBack={onLogout}
+        buttonText="Logout"
+        buttonIcon={<LogOut className="w-4 h-4" />}
       />
 
       {/* Main Content */}

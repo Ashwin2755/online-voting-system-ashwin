@@ -603,6 +603,7 @@ export default function App() {
       case "admin-dashboard":
         return (
           <AdminDashboard
+            user={currentUser}
             onLogout={handleLogout}
             onPublishResult={handlePublishResult}
             onViewResults={handleViewResults}
@@ -658,7 +659,6 @@ export default function App() {
           <ResultsPage
             election={selectedElection}
             currentUser={currentUser}
-            onLogout={handleLogout}
             onBack={() => setCurrentPage(currentUser?.role === 'admin' ? "admin-dashboard" : "student-dashboard")}
           />
         );

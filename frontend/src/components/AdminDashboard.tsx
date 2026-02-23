@@ -13,12 +13,14 @@ import { toast } from "sonner";
 import { Header } from "./Header";
 
 interface AdminDashboardProps {
+  user: any;
   onLogout: () => void;
   onPublishResult: (electionId: string) => void;
   onViewResults: (electionId: string) => void;
 }
 
 export function AdminDashboard({
+  user,
   onLogout,
   onPublishResult,
   onViewResults,
@@ -194,8 +196,10 @@ export function AdminDashboard({
       {/* Header */}
       <Header
         title="Admin Dashboard"
-        subtitle="Nandha Engineering College"
-        onLogout={onLogout}
+        userName={user?.name || "Admin"}
+        onBack={onLogout}
+        buttonText="Logout"
+        buttonIcon={<LogOut className="w-4 h-4" />}
       />
 
 

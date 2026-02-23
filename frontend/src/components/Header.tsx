@@ -1,39 +1,40 @@
-import { motion } from "motion/react";
-import { LogOut } from "lucide-react";
-import collegeLogo from "../assets/college-logo.png";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "./ui/button";
 
 interface HeaderProps {
     title: string;
-    subtitle?: string;
-    onLogout: () => void;
+    userName: string;
+    onBack: () => void;
     buttonText?: string;
     buttonIcon?: React.ReactNode;
 }
 
-export function Header({ title, subtitle, onLogout, buttonText = "Logout", buttonIcon = <LogOut className="w-4 h-4 mr-2" /> }: HeaderProps) {
+export function Header({
+    title,
+    userName,
+    onBack,
+    buttonText = "Back to Dashboard",
+    buttonIcon = <ArrowLeft className="w-4 h-4" />,
+}: HeaderProps) {
     return (
-        <header className="bg-gradient-to-r from-[#1e3a8a] to-[#3b82f6]/80 shadow-lg border-b-4 border-[#d4af37]">
-            <div className="container mx-auto px-6 py-4">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="bg-white p-1 rounded-md shadow-sm">
-                            <img src={collegeLogo} alt="Logo" className="w-10 h-auto" />
-                        </div>
-                        <div>
-                            <h1 className="text-white font-bold text-xl leading-tight">{title}</h1>
-                            {subtitle && <p className="text-[#d4af37] text-xs font-semibold uppercase tracking-wider">{subtitle}</p>}
-                        </div>
-                    </div>
-                    <Button
-                        onClick={onLogout}
-                        variant="outline"
-                        className="border-[#d4af37] text-[#d4af37] hover:bg-[#d4af37] hover:text-[#1e3a8a] font-bold shadow-md transition-all duration-300"
-                    >
-                        {buttonIcon}
-                        {buttonText}
-                    </Button>
+        <header className="bg-gradient-to-r from-indigo-700 to-indigo-500 text-white shadow-md">
+            <div className="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+                {/* LEFT SIDE */}
+                <div>
+                    <h1 className="text-xl font-semibold">{title}</h1>
+                    <p className="text-sm text-indigo-100">
+                        Welcome, <span className="font-semibold">{userName}</span>
+                    </p>
                 </div>
+
+                {/* RIGHT SIDE */}
+                <Button
+                    onClick={onBack}
+                    className="bg-white text-indigo-700 hover:bg-indigo-100 px-5 py-2 rounded-lg font-semibold flex items-center gap-2 transition-colors"
+                >
+                    {buttonIcon}
+                    {buttonText}
+                </Button>
             </div>
         </header>
     );
