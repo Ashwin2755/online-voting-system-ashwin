@@ -23,8 +23,8 @@ app.use(cors({
     "http://localhost:5173",
     "http://localhost:5000",
     "http://localhost:3000",
-    "https://smartvoting.in",
-    "https://www.smartvoting.in",
+    "https://onlinesmartvoting.netlify.app",
+    "https://www.onlinesmartvoting.netlify.app",
     process.env.FRONTEND_URL
   ].filter(Boolean),
   credentials: true
@@ -469,7 +469,7 @@ const forgotPasswordHandler = async (req, res) => {
     await OTP.deleteMany({ email: student.email, type: 'forgot-password' });
     await OTP.create({ email: student.email, otp: token, type: 'forgot-password' });
 
-    const frontendUrl = process.env.FRONTEND_URL || 'https://smartvoting.in'; // Fallback
+    const frontendUrl = process.env.FRONTEND_URL || 'https://onlinesmartvoting.netlify.app'; // Fallback
     const link = `${frontendUrl}?token=${token}&email=${encodeURIComponent(student.email)}&action=reset-password`;
 
     const emailResponse = await sendMagicLink(student.email, link);

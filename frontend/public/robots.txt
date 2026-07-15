@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://online-voting-system-ashwin.netlify.app/sitemap.xml
+Sitemap: https://onlinesmartvoting.netlify.app/sitemap.xml
