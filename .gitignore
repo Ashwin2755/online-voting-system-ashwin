@@ -79,4 +79,4 @@ uploads/
 .vite/
 
 # ESLint cache
-.eslintcache
+.eslintcache"backend/.env" 
